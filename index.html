@@ -382,6 +382,12 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   const scopeOf = (k) => (typeof k !== 'string' || k.indexOf('kv') !== 0 || k.indexOf('kvnet') === 0 ? null : VIRT[k] ? 'v' : LOCAL[k] ? null : isShared(k) ? 'g' : 'u');
 
   // ---------------------------------------------------------------- who this player is
+  // the server no longer knows this account (the trial's test data was cleared): this phone's game data goes, and the page starts afresh (once per tab)
+  const wipeGone = () => {
+    try { if (sessionStorage.getItem('kvnet:wiped')) return; sessionStorage.setItem('kvnet:wiped', '1'); } catch (e) { return; }
+    try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('kv') === 0) ks.push(k); } ks.forEach((k) => oRem.call(localStorage, k)); } catch (e) {}
+    try { location.reload(); } catch (e) {}
+  };
   let ID = jget('kvnet:id', null); // { uid, secret, name, num, code }
   if (ID && ID.uid) raw.set('kvUidMain', ID.uid);
   const S = { since: +(raw.get('kvnet:since') || 0) || 0, ver: jget('kvnet:ver', {}), base: {}, dirty: new Set(), busy: false, timer: 0, fails: 0, live: null, pk: null, hiddenAt: 0, lastOk: 0, synced: false, waiters: [],
@@ -571,7 +577,7 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     try { r = await rpc('kv_sync', { p_uid: ID.uid, p_secret: ID.secret, p_since: S.since, p_writes: writes, p_live: lo, p_events: evs.map((e) => ({ k: e.k, d: e.d || null, a: Math.max(0, t0 - e.t) })), p_pk: S.pk }); }
     catch (e) { S.busy = false; S.fails++; schedule(Math.min(30000, 2000 * Math.pow(1.6, S.fails))); return; }
     S.busy = false;
-    if (!r || r.ok === false) { S.fails++; if (r && r.err === 'auth') { NET.status = 'auth'; return; } schedule(Math.min(30000, 3000 * S.fails)); return; }
+    if (!r || r.ok === false) { S.fails++; if (r && r.err === 'auth') { NET.status = 'auth'; wipeGone(); return; } schedule(Math.min(30000, 3000 * S.fails)); return; }
     S.fails = 0; S.lastOk = now(); NET.status = 'ok'; S.more = !!r.more;
     EVQ = EVQ.slice(evs.length); saveEv();
     (r.res || []).forEach((x) => {

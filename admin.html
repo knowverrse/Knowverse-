@@ -117,7 +117,7 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
 <main id="dash" class="wrap">
 <div class="top">
 <div class="brand"><span class="dot" aria-hidden="true"></span><span>Knowverse · <span data-t="brand">نتائج التجربة</span> · <span id="upd">…</span></span></div>
-<div class="tools"><button class="tb play" id="play" type="button" data-t="play">▶ تطور التجربة</button><button class="tb" id="refresh" type="button" data-t="refresh">تحديث</button><button class="tb" id="csv" type="button" data-t="csv">تنزيل جدول الطلاب (CSV)</button><button class="tb lg" type="button" data-t="lang">English</button><button class="tb" id="out" type="button" data-t="out">خروج</button></div>
+<div class="tools"><button class="tb play" id="play" type="button" data-t="play">▶ تطور التجربة</button><button class="tb" id="refresh" type="button" data-t="refresh">تحديث</button><button class="tb" id="csv" type="button" data-t="csv">تنزيل جدول الطلاب (CSV)</button><button class="tb" id="csvd" type="button" data-t="csvd">تنزيل الأرقام اليومية (CSV)</button><button class="tb lg" type="button" data-t="lang">English</button><button class="tb" id="out" type="button" data-t="out">خروج</button></div>
 </div>
 <h1 class="headline" id="headline">…</h1>
 <p class="sub" id="subline"></p>
@@ -247,7 +247,7 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
     ar: {
       title: 'Knowverse · نتائج التجربة', lang: 'English', gateP: 'لوحة نتائج التجربة. اكتب الرمز السري حق اللوحة.', pinAria: 'الرمز السري', enter: 'دخول',
       errCfg: 'ملف config.js ناقص.', errWait: 'محاولات كثيرة، جرّب بعد 10 دقائق.', errPin: 'الرمز غلط.', errNet: 'ما قدرنا نتصل بقاعدة البيانات.',
-      brand: 'نتائج التجربة', updNow: 'محدّث الحين', upd: (a) => 'محدّث ' + a, refresh: 'تحديث', csv: 'تنزيل جدول الطلاب (CSV)', out: 'خروج',
+      brand: 'نتائج التجربة', updNow: 'محدّث الحين', upd: (a) => 'محدّث ' + a, refresh: 'تحديث', csv: 'تنزيل جدول الطلاب (CSV)', csvd: 'تنزيل الأرقام اليومية (CSV)', out: 'خروج',
       dailyH: 'كل يوم: كم طالب دخل وكم ساعة ذاكروا', dailyCap: 'من أول يوم في التجربة، بتوقيت السعودية. الأعمدة ساعات المذاكرة، والخط عدد الطلاب اللي دخلوا اللعبة.', lgMin: 'ساعات المذاكرة', lgAct: 'طلاب دخلوا', dailyAria: 'رسم يومي للمذاكرة',
       cmpH: 'قبل وبعد', cmpCap: 'وقت التسجيل قال كل طالب كم ساعة يذاكر باليوم. هنا متوسطهم قدّام مذاكرتهم الفعلية في اللعبة، بالأيام اللي لعبوا فيها.', distS: 'شوف توزيع الإجابات',
       play: '▶ تطور التجربة', rpTitle: 'تطور التجربة', rpAgain: 'من جديد', rpClose: 'إغلاق', rpPause: 'إيقاف', rpPlay: 'تشغيل', rpDay: (i, n) => 'اليوم ' + i + ' من ' + n,
@@ -291,7 +291,7 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
     en: {
       title: 'Knowverse · Pilot results', lang: 'العربية', gateP: 'Pilot results dashboard. Enter the dashboard PIN.', pinAria: 'PIN', enter: 'Open',
       errCfg: 'The config.js file is missing.', errWait: 'Too many tries. Try again in 10 minutes.', errPin: 'Wrong PIN.', errNet: 'Could not reach the database.',
-      brand: 'Pilot results', updNow: 'updated just now', upd: (a) => 'updated ' + a, refresh: 'Refresh', csv: 'Download students (CSV)', out: 'Log out',
+      brand: 'Pilot results', updNow: 'updated just now', upd: (a) => 'updated ' + a, refresh: 'Refresh', csv: 'Download students (CSV)', csvd: 'Download daily numbers (CSV)', out: 'Log out',
       dailyH: 'Each day: students who played and hours studied', dailyCap: 'From the first day of the pilot, Saudi time. Bars are hours studied; the line is how many students opened the game.', lgMin: 'Hours studied', lgAct: 'Students who played', dailyAria: 'Daily study chart',
       cmpH: 'Before and after', cmpCap: 'At sign-up each student said how many hours a day they study. This compares that average with what they actually studied in the game, on the days they played.', distS: 'See how they answered',
       play: '▶ Play the trial', rpTitle: 'How the trial grew', rpAgain: 'Replay', rpClose: 'Close', rpPause: 'Pause', rpPlay: 'Play', rpDay: (i, n) => 'Day ' + i + ' of ' + n,
@@ -548,6 +548,15 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
     const lines = [head.join(',')].concat((DATA.players || []).map((p) => [p.name, p.username || '', p.team, p.created_at, p.last_seen, p.days, p.visits, p.sessions, Math.round((+p.minutes || 0) / 6) / 10, Math.round((+p.min7 || 0) / 6) / 10, has(p.bd) ? +p.bd : '', has(p.bh) ? Math.round(+p.bh / 6) / 10 : '', MORE[p.sv_more] || '', p.sv_rec || '', p.invited_by, p.invited, p.pro_taps, p.store_taps, p.ads].map(q).join(',')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'knowverse-students.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  // one row per day of the trial, with running totals: the growth day by day, ready for a spreadsheet or a slide
+  $('csvd').addEventListener('click', () => {
+    if (!DATA) return; const T = DATA.totals || {}, start = T.first_at ? riyadhDay(T.first_at) : '';
+    const rows = (DATA.daily || []).filter((r) => !start || r.d >= start); let tp = 0, tm = 0;
+    const head = ['date', 'new_students', 'students_total', 'active_students', 'visits', 'comebacks', 'students_who_came_back', 'study_hours', 'study_hours_total', 'sessions', 'students_who_studied', 'new_teams', 'joined_via_friend'];
+    const lines = [head.join(',')].concat(rows.map((r) => { tp += +r.joined || 0; tm += +r.minutes || 0; return [r.d, +r.joined || 0, tp, +r.active || 0, +r.visits || 0, +r.returns || 0, +r.returners || 0, Math.round((+r.minutes || 0) / 6) / 10, Math.round(tm / 6) / 10, +r.sessions || 0, +r.studiers || 0, +r.teams_new || 0, +r.invited_new || 0].join(','); }));
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'knowverse-daily.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
   $('refresh').addEventListener('click', () => load(false));
   $('out').addEventListener('click', () => { try { sessionStorage.removeItem('kvAdminPin'); localStorage.removeItem('kvAdminPin'); } catch (e) {} PIN = ''; DATA = null; lastAt = 0; show(false); $('pin').value = ''; setErr(''); });
