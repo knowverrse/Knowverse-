@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Knowverse · نتائج التجربة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120d2a'/%3E%3Cpath d='M32 50V30' stroke='%2378d48a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 32c0-9 7-14 15-14 0 9-7 14-15 14z' fill='%2378d48a'/%3E%3Cpath d='M32 37c0-7-5-11-12-11 0 7 5 11 12 11z' fill='%23a58ff5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a results report for a pitch – calm, exact, every number real.
+   IDEA: the trial's scoreboard, like the study timer's dark glass.
+   PICTURE: the daily chart of students and study minutes, big, first.
+   COLOUR and TYPE: the game's night (#0b0a1a) with its lavender, green for growth; IBM Plex Sans Arabic (it carries Latin too, for the English view).
+   LAYOUT: headline sentence, key numbers, the chart, then the people and the money signals. */
+:root{color-scheme:dark;--bg:#0b0a1a;--panel:#151330;--panel2:#1c1940;--line:rgba(255,255,255,.09);--ink:#f3f0ff;--dim:#b4acd8;--mute:#8d86b3;--acc:#a58ff5;--grn:#5fd08a;--gold:#ffcf6e;--red:#ff8a7a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 60px}
+h1,h2,h3{margin:0;line-height:1.15}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.vt{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate form{position:relative;width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.gate h1{font-size:28px}.gate p{margin:0;color:var(--dim);font-size:15px}
+.gate .lg{position:absolute;top:18px;inset-inline-end:18px}
+.in{height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:#0f0d24;padding:0 16px;font-size:20px;letter-spacing:.3em;text-align:center}
+.btn{height:50px;border:0;border-radius:999px;background:linear-gradient(180deg,#b29ff8,#7d62e6);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:var(--red);font-size:14px;min-height:20px}
+</style>
+<section class="gate" id="gate">
+<form id="pinForm">
+<button class="tb lg" type="button" data-t="lang">English</button>
+<h1>Knowverse</h1>
+<p data-t="gateP">لوحة نتائج التجربة. اكتب الرمز السري حق اللوحة.</p>
+<input id="pin" class="in" type="password" inputmode="numeric" autocomplete="current-password" data-ta="pinAria" aria-label="الرمز السري" maxlength="12">
+<button class="btn" type="submit" data-t="enter">دخول</button>
+<div class="err" id="pinErr" role="alert"></div>
+</form>
+</section>
+
+<style>
+#dash{display:none}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--dim)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 4px rgba(95,208,138,.18)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tb{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px;font-weight:600}
+.tb.lg{background:var(--panel2)}
+.tb.play{border:0;background:linear-gradient(180deg,#b29ff8,#7d62e6);color:#fff}
+.tb.play:disabled{opacity:.5;cursor:default}
+.headline{font-size:clamp(26px,4.2vw,42px);font-weight:700;text-wrap:balance;max-width:30ch}
+.sub{color:var(--dim);margin:10px 0 0;font-size:16px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:22px 0}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.k b{display:block;font-size:30px;line-height:1.1;font-weight:700}
+.k span{display:block;color:var(--dim);font-size:13.5px;margin-top:4px}
+.k small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.k.hl{background:linear-gradient(160deg,#2a2160,#151330)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px clamp(14px,2.2vw,22px);margin-top:14px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .cap{color:var(--dim);font-size:14px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
+.grid2 .card{margin-top:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:14px}
+.grid3 .card{margin-top:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:6px}
+.fig{position:relative;height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}
+.cmp{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:6px 0 4px}
+.dist summary{cursor:pointer;color:var(--dim);font-size:14px;margin-top:10px;min-height:28px}
+.dist .bars{margin-top:8px}
+.dist h3{font-size:13.5px;color:var(--dim);font-weight:600;margin:12px 0 6px}
+.cmp .c1,.cmp .c2{border-radius:16px;padding:14px 16px;background:var(--panel2)}
+.cmp b{display:block;font-size:34px;line-height:1.05}
+.cmp span{color:var(--dim);font-size:14px}
+.cmp .arrow{font-size:22px;line-height:1;color:var(--acc);text-align:center}
+.cmp .c2{background:linear-gradient(160deg,rgba(95,208,138,.18),var(--panel2))}
+.svh{margin:0 0 10px;font-size:15px}
+.svq{margin:14px 0 8px;font-size:14px;color:var(--dim)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
+.bar .tr{height:12px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.bar .v{color:var(--dim)}
+#intent .bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) auto}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:120px}
+.hours i{display:block;border-radius:4px 4px 2px 2px;background:var(--acc);min-height:2px}
+.hl24{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:10.5px;color:var(--mute);text-align:center;margin-top:4px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--dim);font-weight:600;font-size:12.5px;cursor:pointer;user-select:none;white-space:nowrap}
+td.n,th.n{text-align:end}
+tbody tr:hover{background:rgba(255,255,255,.03)}
+.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-inline-end:6px}
+.on.y{background:var(--grn)}.on.s{background:var(--gold)}
+.un{color:var(--mute);font-size:12px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(165,143,245,.16);color:#d8ceff}
+.feed{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow:auto}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.ev time{color:var(--mute);font-size:12.5px}
+.empty{color:var(--mute);font-size:14px;padding:14px 0}
+.note{color:var(--mute);font-size:12.5px;margin-top:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--dim);font-size:12px;white-space:normal}.stack td:empty{display:none}.stack td.n{text-align:start}}
+</style>
+<main id="dash" class="wrap">
+<div class="top">
+<div class="brand"><span class="dot" aria-hidden="true"></span><span>Knowverse · <span data-t="brand">نتائج التجربة</span> · <span id="upd">…</span></span></div>
+<div class="tools"><button class="tb play" id="play" type="button" data-t="play">▶ تطور التجربة</button><button class="tb" id="refresh" type="button" data-t="refresh">تحديث</button><button class="tb" id="csv" type="button" data-t="csv">تنزيل جدول الطلاب (CSV)</button><button class="tb lg" type="button" data-t="lang">English</button><button class="tb" id="out" type="button" data-t="out">خروج</button></div>
+</div>
+<h1 class="headline" id="headline">…</h1>
+<p class="sub" id="subline"></p>
+<div class="kpis" id="kpis"></div>
+
+<section class="card">
+<h2 data-t="dailyH">كل يوم: كم طالب دخل وكم ساعة ذاكروا</h2>
+<p class="cap" data-t="dailyCap"></p>
+<div class="legend"><span><i style="background:var(--acc)"></i><span data-t="lgMin">ساعات المذاكرة</span></span><span><i style="background:var(--grn)"></i><span data-t="lgAct">طلاب دخلوا</span></span></div>
+<div class="fig" id="dailyFig"><svg id="dailySvg" role="img" data-ta="dailyAria" aria-label="رسم يومي"></svg></div>
+</section>
+
+<div class="grid3" style="margin-top:14px">
+<section class="card">
+<h2 data-t="cmpH">قبل وبعد</h2>
+<p class="cap" data-t="cmpCap"></p>
+<div class="cmp" id="cmp"></div>
+<p class="note" id="cmpNote"></p>
+<details class="dist"><summary data-t="distS">التوزيع</summary><div id="dist"></div></details>
+</section>
+<section class="card">
+<h2 data-t="svH">رأي الطلاب</h2>
+<p class="cap" data-t="svCap"></p>
+<div id="survey"></div>
+</section>
+<section class="card">
+<h2 data-t="retH">رجعوا ولا لا؟</h2>
+<p class="cap" data-t="retCap"></p>
+<div class="bars" id="ret"></div>
+<p class="note" data-t="retNote"></p>
+</section>
+</div>
+
+<div class="grid2" style="margin-top:14px">
+<section class="card">
+<h2 data-t="intH">رغبة في الشراء</h2>
+<p class="cap" data-t="intCap"></p>
+<div class="bars" id="intent"></div>
+<div id="storeBy" style="margin-top:14px"></div>
+</section>
+<section class="card">
+<h2 data-t="subH">المواد ووقت المذاكرة</h2>
+<p class="cap" data-t="subCap"></p>
+<div class="bars" id="subj"></div>
+<div style="margin-top:16px"><div class="hours" id="hours" data-ta="hoursAria" aria-label="المذاكرة حسب الساعة"></div><div class="hl24" id="hoursL"></div></div>
+</section>
+</div>
+
+<section class="card">
+<h2 data-t="ptH">الطلاب</h2>
+<p class="cap" data-t="ptCap"></p>
+<div class="scroll"><table class="stack" id="pt"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<div class="grid2" style="margin-top:14px">
+<section class="card">
+<h2 data-t="ttH">الفرق</h2>
+<p class="cap" data-t="ttCap"></p>
+<div class="scroll"><table class="stack" id="tt"><thead></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+<h2 data-t="feedH">آخر النشاط</h2>
+<p class="cap" data-t="feedCap"></p>
+<div class="feed" id="feed"></div>
+</section>
+</div>
+<p class="note" data-t="foot"></p>
+</main>
+
+<style>
+.rp{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) max(16px,env(safe-area-inset-bottom));background:radial-gradient(1100px 700px at 75% -10%,#2b2163 0%,#0b0a1a 58%)}
+.rp[hidden]{display:none}
+.rp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rp-t{color:var(--dim);font-weight:700;font-size:15px}
+.rp-date{font-size:clamp(28px,5.2vw,50px);font-weight:700;line-height:1.1;margin-top:6px}
+.rp-day{color:var(--dim);font-size:15px;margin-top:4px}
+.rp-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.rp-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin:14px 0 0;overflow:hidden}
+.rp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d62e6,#5fd08a)}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin:18px 0 12px}
+.rp-k{background:rgba(21,19,48,.82);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.rp-k b{display:block;font-size:clamp(28px,4.2vw,42px);line-height:1.1;font-weight:700}
+.rp-k span{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+.rp-k small{display:block;color:var(--grn);font-size:13px;margin-top:2px;min-height:19px}
+.rp-fig{position:relative;flex:1 1 240px;min-height:240px}
+.rp-fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;direction:ltr}
+.rp-end{margin-top:12px;font-size:clamp(17px,2.4vw,23px);font-weight:600;min-height:1.5em;text-wrap:balance}
+</style>
+<section class="rp" id="rp" hidden role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+<div class="rp-top">
+<div><div class="rp-t" id="rpTitle" data-t="rpTitle">تطور التجربة</div><div class="rp-date num" id="rpDate" style="direction:inherit"></div><div class="rp-day" id="rpDay"></div></div>
+<div class="rp-ctl"><button class="tb" type="button" id="rpPause"></button><button class="tb" type="button" id="rpAgain" data-t="rpAgain">من جديد</button><button class="tb" type="button" id="rpClose" data-t="rpClose">إغلاق</button></div>
+</div>
+<div class="rp-bar" aria-hidden="true"><i id="rpBar"></i></div>
+<div class="rp-grid" id="rpGrid"></div>
+<div class="legend" id="rpLegend"></div>
+<div class="rp-fig" id="rpFig"><svg id="rpSvg" role="img" data-ta="rpTitle" aria-label="تطور التجربة"></svg></div>
+<p class="rp-end" id="rpEnd" aria-live="polite"></p>
+</section>
+
+<script src="config.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const CFG = window.KV_CONFIG || {}, RPC = (CFG.url || '').replace(/\/+$/, '') + '/rest/v1/rpc/';
+  const post = async (fn, body) => { const H = { 'Content-Type': 'application/json', apikey: CFG.key }; if (/^eyJ/.test(CFG.key || '')) H.Authorization = 'Bearer ' + CFG.key; const r = await fetch(RPC + fn, { method: 'POST', headers: H, body: JSON.stringify(body), cache: 'no-store' }); return r.json(); };
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('en-US'), n = (x) => nf.format(Math.round(+x || 0)), n1 = (x) => (Math.round((+x || 0) * 10) / 10).toLocaleString('en-US');
+  const hrs = (min) => n1((+min || 0) / 60);
+  const pct = (a, b) => (b > 0 ? Math.round(a / b * 100) : 0);
+  const DK = ['0', '1.5', '3.5', '5.5', '7'], HK = ['15', '45', '90', '150', '210', '300', '420', '540'];
+  const DS = { '0': '0', '1.5': '1-2', '3.5': '3-4', '5.5': '5-6', '7': '7' }, HS = { '15': '<½', '45': '½-1', '90': '1-2', '150': '2-3', '210': '3-4', '300': '4-6', '420': '6-8', '540': '8+' };
+  const has = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
+  const SAR = (usd) => (Math.round(+usd * 3.75 * 100) / 100).toFixed(2);
+
+  // ------------------------------------------------------------------ language: Arabic for you, English for the people you show it to
+  let LANG = 'ar';
+  try { LANG = localStorage.getItem('kvAdminLang') || ((navigator.language || 'ar').slice(0, 2).toLowerCase() === 'ar' ? 'ar' : 'en'); } catch (e) {}
+  if (LANG !== 'en') LANG = 'ar';
+  const AR = () => LANG === 'ar';
+  // Arabic counted nouns: 1 · 2 · 3–10 · 11+
+  const cnt = (c, one, two, few, many) => { c = Math.round(+c || 0); return c === 1 ? one : c === 2 ? two : n(c) + ' ' + (c >= 3 && c <= 10 ? few : many); };
+  const word = (c, sg, pl) => { c = Math.round(+c || 0); return c >= 3 && c <= 10 ? pl : sg; };
+  const stu = (c) => (AR() ? n(c) + ' ' + word(c, 'طالب', 'طلاب') : n(c) + (Math.round(+c || 0) === 1 ? ' student' : ' students'));
+
+  const TX = {
+    ar: {
+      title: 'Knowverse · نتائج التجربة', lang: 'English', gateP: 'لوحة نتائج التجربة. اكتب الرمز السري حق اللوحة.', pinAria: 'الرمز السري', enter: 'دخول',
+      errCfg: 'ملف config.js ناقص.', errWait: 'محاولات كثيرة، جرّب بعد 10 دقائق.', errPin: 'الرمز غلط.', errNet: 'ما قدرنا نتصل بقاعدة البيانات.',
+      brand: 'نتائج التجربة', updNow: 'محدّث الحين', upd: (a) => 'محدّث ' + a, refresh: 'تحديث', csv: 'تنزيل جدول الطلاب (CSV)', out: 'خروج',
+      dailyH: 'كل يوم: كم طالب دخل وكم ساعة ذاكروا', dailyCap: 'من أول يوم في التجربة، بتوقيت السعودية. الأعمدة ساعات المذاكرة، والخط عدد الطلاب اللي دخلوا اللعبة.', lgMin: 'ساعات المذاكرة', lgAct: 'طلاب دخلوا', dailyAria: 'رسم يومي للمذاكرة',
+      cmpH: 'قبل وبعد', cmpCap: 'وقت التسجيل قال كل طالب كم ساعة يذاكر باليوم. هنا متوسطهم قدّام مذاكرتهم الفعلية في اللعبة، بالأيام اللي لعبوا فيها.', distS: 'شوف توزيع الإجابات',
+      play: '▶ تطور التجربة', rpTitle: 'تطور التجربة', rpAgain: 'من جديد', rpClose: 'إغلاق', rpPause: 'إيقاف', rpPlay: 'تشغيل', rpDay: (i, n) => 'اليوم ' + i + ' من ' + n,
+      rpK: ['طالب سجّلوا', 'ساعة مذاكرة', 'جلسة مذاكرة', 'مرة رجعوا للعبة', 'فريق', 'دخلوا بدعوة صاحبهم'], rpInc: (v) => '+' + v + ' هاليوم', rpLegH: 'ساعات المذاكرة (تراكمي)', rpLegP: 'الطلاب (تراكمي)',
+      rpEnd: (days, P, H, R) => 'في ' + (days <= 1 ? 'يوم واحد' : days === 2 ? 'يومين' : n(days) + (days <= 10 ? ' أيام' : ' يوم')) + ': ' + cnt(P, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') + (+P === 1 ? ' ذاكر ' : ' ذاكروا ') + H + ' ساعة، ورجعوا للعبة ' + n(R) + ' مرة.',
+      svH: 'رأي الطلاب', svCap: 'سؤالين داخل اللعبة بعد ثالث جلسة مذاكرة لكل طالب.',
+      retH: 'رجعوا ولا لا؟', retCap: 'كم طالب رجع للعبة بعد أول يوم له.', retNote: 'أول سطرين ينحسبون للي بدأوا أمس أو قبل، و«بعد أسبوع» للي بدأوا من 7 أيام أو أكثر.',
+      intH: 'رغبة في الشراء', intCap: 'ضغطات حقيقية على أزرار الدفع. خلال التجربة ما فيه دفع فعلي: الضغطة تنحسب، وبرو يصير هدية مجانية.',
+      subH: 'المواد ووقت المذاكرة', subCap: 'ساعات المذاكرة حسب المادة، وحسب ساعة اليوم (بتوقيت السعودية).', hoursAria: 'المذاكرة حسب الساعة',
+      ptH: 'الطلاب', ptCap: 'كل طالب سجّل في اللعبة. اضغط على عنوان أي عمود عشان ترتّب. النقطة الخضراء: داخل الحين، والصفراء: يذاكر الحين.',
+      ttH: 'الفرق', ttCap: 'كل فريق ومجموع مذاكرة أعضائه.', feedH: 'آخر النشاط', feedCap: 'آخر 80 حدث في اللعبة.',
+      foot: 'الأرقام كلها من قاعدة بيانات اللعبة مباشرة، وتتحدث كل 30 ثانية.',
+      noOne: 'ما سجّل أحد للحين', noOneSub: 'أول ما يسجّل أول طالب بتطلع الأرقام هنا.',
+      ago: (s) => { if (s < 60) return 'الحين'; if (s < 3600) return 'قبل ' + Math.round(s / 60) + ' د'; if (s < 86400) return 'قبل ' + Math.round(s / 3600) + ' س'; const d = Math.round(s / 86400); return d === 1 ? 'قبل يوم' : d === 2 ? 'قبل يومين' : 'قبل ' + d + (d <= 10 ? ' أيام' : ' يوم'); },
+      head: (T, R, days) => { const m = +T.minutes || 0, studied = hrs(m) + ' ساعة', span = days <= 1 ? 'في أول يوم' : days === 2 ? 'في يومين' : 'في ' + n(days) + (days <= 10 ? ' أيام' : ' يوم');
+        if (!m) return cnt(T.players, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') + (+T.players === 1 ? ' سجّل ' : ' سجّلوا ') + span;
+        return cnt(T.players, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') + (+T.players === 1 ? ' ذاكر ' : ' ذاكروا ') + studied + ' ' + span + (R.d1_base ? '، و' + pct(R.came_back, R.d1_base) + '% منهم رجعوا في يوم ثاني' : ''); },
+      sub: (T, avg, ses) => 'كل طالب ذاكر بالمتوسط ' + hrs(avg) + ' ساعة، ومتوسط الجلسة ' + hrs(ses) + ' ساعة.' + (+T.invited ? ' ' + cnt(T.invited, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') + (+T.invited === 1 ? ' دخل برمز دعوة من صاحبه.' : ' دخلوا برمز دعوة من أصحابهم.') : ''),
+      kPlayers: (c) => word(c, 'طالب', 'طلاب') + ' سجّلوا', kOnline: (o, s) => n(o) + ' داخلين الحين · ' + n(s) + ' يذاكرون', kNoOnline: 'محد داخل الحين',
+      k1h: 'نشطين آخر ساعة', k1hS: (a, b) => n(a) + ' اليوم · ' + n(b) + ' آخر 7 أيام', kHrs: 'ساعة مذاكرة', kHrsS: (a, b) => a + ' س اليوم · ' + b + ' س آخر 7 أيام',
+      kSes: (c) => word(c, 'جلسة', 'جلسات') + ' مذاكرة', kSesS: (p) => p + '% كمّلوها للآخر', kBack: 'رجعوا في يوم ثاني', kBackWait: 'تبدأ تنحسب من ثاني يوم', kBackS: (a, b) => n(a) + ' من ' + stu(b),
+      kVis: (c) => word(c, 'مرة', 'مرات') + ' فتحوا اللعبة', kVisS: (x) => x + ' مرة لكل طالب', kInv: 'دخلوا برمز دعوة', kInvS: (p) => p + '% من الطلاب', kTeams: (c) => word(c, 'فريق', 'فرق'),
+      tipDay: (d, m, a) => d + ' · ' + hrs(m) + ' ساعة · ' + stu(a), axMin: (m) => hrs(m) + ' س', axAct: (a) => stu(a),
+      cBefore: 'ساعة باليوم قبل اللعبة (حسب كلامهم)', cAfter: 'ساعة باليوم في Knowverse', arrow: '↓',
+      cmpNote: (a, d) => 'من إجابات ' + stu(a) + '، ويذاكرون بالمتوسط ' + n1(d) + ' يوم بالأسبوع حسب كلامهم. «قبل» تقدير الطالب لكل مذاكرته، و«في Knowverse» المسجّلة داخل اللعبة.', cmpNone: 'للحين ما فيه إجابات.',
+      dH: 'كم يوم بالأسبوع', hH: 'كم ساعة باليوم', bdL: { '0': 'ولا يوم', '1.5': 'يوم أو يومين', '3.5': '3 إلى 4 أيام', '5.5': '5 إلى 6 أيام', '7': 'كل يوم' }, bhL: { '15': 'أقل من نص ساعة', '45': 'نص ساعة إلى ساعة', '90': 'ساعة إلى ساعتين', '150': 'ساعتين إلى 3', '210': '3 إلى 4 ساعات', '300': '4 إلى 6 ساعات', '420': '6 إلى 8 ساعات', '540': 'أكثر من 8 ساعات' },
+      bShort: (d, h) => (d ? d + ' أيام' : '') + (d && h ? ' · ' : '') + (h ? h + ' س' : ''),
+      svHead: (p, c) => '<b class="num">' + p + '%</b> قالوا إنهم صاروا يذاكرون أكثر (من ' + cnt(c, 'جواب واحد', 'جوابين', 'أجوبة', 'جواب') + ')',
+      svMore: ['أكثر بكثير', 'أكثر شوي', 'نفس قبل', 'أقل'], svQ2: 'ينصحون أصحابهم فيها؟', svRec: ['إيه أكيد', 'يمكن', 'لا'], svNone: 'ما فيه إجابات للحين. السؤال يطلع للطالب بعد ثالث جلسة مذاكرة.',
+      ret: ['رجع في أي يوم بعده', 'رجع اليوم اللي بعده', 'رجع بعد أسبوع أو أكثر'],
+      intents: ['فتحوا صفحة برو', 'ضغطوا «اشترك في برو»', 'فتحوا متجر الباقات', 'اختاروا باقة وضغطوا «شراء»', 'شافوا إعلان كامل', 'لفوا عجلة الحظ'], intV: (p, c) => stu(p) + ' · ' + n(c) + ' ' + word(c, 'ضغطة', 'ضغطات'),
+      stPack: 'الباقة', stStu: 'طلاب', stTaps: 'ضغطات', stDm: 'ألماسات', stTk: 'توكنز', sar: ' ر.س',
+      subV: (h, c) => h + ' س · ' + n(c) + ' ' + word(c, 'جلسة', 'جلسات'), subNone: 'ما فيه جلسات مذاكرة للحين.', hourTip: (i, m) => i + ':00 · ' + hrs(m) + ' ساعة',
+      SUBJ: { math: 'رياضيات', physics: 'فيزياء', chem: 'كيمياء', bio: 'أحياء', eng: 'إنجليزي', ar: 'عربي', prog: 'برمجة', history: 'تاريخ', study: 'مذاكرة', other: 'أخرى' },
+      cols: { name: 'الطالب', team: 'الفريق', minutes: 'ساعات المذاكرة', min7: 'ساعات آخر 7 أيام', sessions: 'جلسات', days: 'أيام نشاط', visits: 'مرات الدخول', before: 'قبل اللعبة', sv_more: 'رأيه', invited: 'دعا', invited_by: 'دعاه', buy: 'ضغطات شراء', created_at: 'سجّل', last_seen: 'آخر دخول' },
+      solo: 'لحاله', noStudents: 'ما فيه طلاب للحين.', svShort: { '4': 'أكثر بكثير', '3': 'أكثر شوي', '2': 'نفس قبل', '1': 'أقل' }, recShort: { yes: 'ينصح', maybe: 'يمكن ينصح', no: 'ما ينصح' },
+      tCols: ['الفريق', 'المالك', 'أعضاء', 'ساعات المذاكرة', 'آخر 7 أيام'], h: ' س', noTeams: 'ما فيه فرق للحين.', noFeed: 'ما فيه نشاط للحين.', min: ' د',
+      KIND: { open: 'فتح اللعبة', resume: 'رجع للعبة', join: 'سجّل في اللعبة', login: 'دخل بحسابه', login_device: 'دخل من جوال جديد', study: 'خلّص جلسة مذاكرة', study_start: 'بدأ جلسة مذاكرة', team_create: 'سوّى فريق', team_join: 'دخل فريق', farm_new: 'بدأ مزرعة', build: 'اشترى للمزرعة', pro_view: 'فتح صفحة برو', pro_tap: 'ضغط «اشترك في برو»', pro_off: 'ألغى برو', store_view: 'فتح متجر الباقات', store_tap: 'ضغط «شراء» على باقة', ad: 'شاف إعلان', wheel: 'لف عجلة الحظ', invite_copy: 'نسخ رمز الدعوة', ref: 'دخل برمز دعوة صاحبه', survey: 'جاوب سؤال الرأي', survey_later: 'أجّل سؤال الرأي', notice_ok: 'قرأ ملاحظة البداية' },
+      evMore: { '4': 'يذاكر أكثر بكثير', '3': 'يذاكر أكثر شوي', '2': 'يذاكر نفس قبل', '1': 'يذاكر أقل' }, evRec: { yes: 'ينصح فيها', maybe: 'يمكن ينصح فيها', no: 'ما ينصح فيها' }
+    },
+    en: {
+      title: 'Knowverse · Pilot results', lang: 'العربية', gateP: 'Pilot results dashboard. Enter the dashboard PIN.', pinAria: 'PIN', enter: 'Open',
+      errCfg: 'The config.js file is missing.', errWait: 'Too many tries. Try again in 10 minutes.', errPin: 'Wrong PIN.', errNet: 'Could not reach the database.',
+      brand: 'Pilot results', updNow: 'updated just now', upd: (a) => 'updated ' + a, refresh: 'Refresh', csv: 'Download students (CSV)', out: 'Log out',
+      dailyH: 'Each day: students who played and hours studied', dailyCap: 'From the first day of the pilot, Saudi time. Bars are hours studied; the line is how many students opened the game.', lgMin: 'Hours studied', lgAct: 'Students who played', dailyAria: 'Daily study chart',
+      cmpH: 'Before and after', cmpCap: 'At sign-up each student said how many hours a day they study. This compares that average with what they actually studied in the game, on the days they played.', distS: 'See how they answered',
+      play: '▶ Play the trial', rpTitle: 'How the trial grew', rpAgain: 'Replay', rpClose: 'Close', rpPause: 'Pause', rpPlay: 'Play', rpDay: (i, n) => 'Day ' + i + ' of ' + n,
+      rpK: ['students signed up', 'hours studied', 'study sessions', 'comebacks to the game', 'teams', 'joined via a friend'], rpInc: (v) => '+' + v + ' that day', rpLegH: 'Hours studied (running total)', rpLegP: 'Students (running total)',
+      rpEnd: (days, P, H, R) => 'In ' + n(days) + (days === 1 ? ' day' : ' days') + ': ' + stu(P) + ' studied ' + H + ' hours and came back ' + n(R) + ' times.',
+      svH: 'What students say', svCap: 'Two questions in the game, after each student’s third study session.',
+      retH: 'Did they come back?', retCap: 'How many students came back after their first day.', retNote: 'The first two count students who started yesterday or earlier; “a week or more later”, students who started at least 7 days ago.',
+      intH: 'Purchase intent', intCap: 'Real taps on payment buttons. No money is charged during the pilot: the tap is recorded and Pro is given free.',
+      subH: 'Subjects and study times', subCap: 'Hours studied by subject and by hour of the day (Saudi time).', hoursAria: 'Study by hour',
+      ptH: 'Students', ptCap: 'Every student who signed up. Tap a column title to sort. Green dot: online now; yellow: studying now.',
+      ttH: 'Teams', ttCap: 'Each team and its members’ total study time.', feedH: 'Latest activity', feedCap: 'The last 80 events in the game.',
+      foot: 'Every number comes straight from the game’s database and refreshes every 30 seconds.',
+      noOne: 'No one has signed up yet', noOneSub: 'The numbers show up here as soon as the first student signs up.',
+      ago: (s) => { if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + 'm ago'; if (s < 86400) return Math.round(s / 3600) + 'h ago'; return Math.round(s / 86400) + 'd ago'; },
+      head: (T, R, days) => { const m = +T.minutes || 0, studied = hrs(m) + (hrs(m) === '1' ? ' hour' : ' hours'), span = days <= 1 ? 'on day one' : 'in ' + n(days) + ' days';
+        if (!m) return stu(T.players) + ' signed up ' + span;
+        return stu(T.players) + ' studied ' + studied + ' ' + span + (R.d1_base ? ', and ' + pct(R.came_back, R.d1_base) + '% came back on a later day' : ''); },
+      sub: (T, avg, ses) => 'On average each student studied ' + hrs(avg) + ' hours, and the average session was ' + hrs(ses) + ' hours.' + (+T.invited ? ' ' + stu(T.invited) + ' joined with a friend’s invite code.' : ''),
+      kPlayers: (c) => (Math.round(+c || 0) === 1 ? 'student signed up' : 'students signed up'), kOnline: (o, s) => n(o) + ' online now · ' + n(s) + ' studying', kNoOnline: 'no one online now',
+      k1h: 'active in the last hour', k1hS: (a, b) => n(a) + ' today · ' + n(b) + ' in 7 days', kHrs: 'hours studied', kHrsS: (a, b) => a + ' h today · ' + b + ' h in 7 days',
+      kSes: () => 'study sessions', kSesS: (p) => p + '% finished in full', kBack: 'came back on a later day', kBackWait: 'counted from day two', kBackS: (a, b) => n(a) + ' of ' + stu(b),
+      kVis: () => 'times the game was opened', kVisS: (x) => x + ' per student', kInv: 'joined with an invite', kInvS: (p) => p + '% of students', kTeams: (c) => (Math.round(+c || 0) === 1 ? 'team' : 'teams'),
+      tipDay: (d, m, a) => d + ' · ' + hrs(m) + ' h · ' + stu(a), axMin: (m) => hrs(m) + ' h', axAct: (a) => stu(a),
+      cBefore: 'hours a day before the game (self-reported)', cAfter: 'hours a day in Knowverse', arrow: '↓',
+      cmpNote: (a, d) => 'From ' + stu(a) + ', who say they study ' + n1(d) + ' days a week on average. “Before” is each student’s estimate of all their studying; “in Knowverse” is what was recorded in the game.', cmpNone: 'No answers yet.',
+      dH: 'Days a week', hH: 'Hours a day', bdL: { '0': 'Not a single day', '1.5': '1 or 2 days', '3.5': '3 to 4 days', '5.5': '5 to 6 days', '7': 'Every day' }, bhL: { '15': 'Under 30 minutes', '45': '30 minutes to 1 hour', '90': '1 to 2 hours', '150': '2 to 3 hours', '210': '3 to 4 hours', '300': '4 to 6 hours', '420': '6 to 8 hours', '540': 'More than 8 hours' },
+      bShort: (d, h) => (d ? d + ' d/wk' : '') + (d && h ? ' · ' : '') + (h ? h + ' h' : ''),
+      svHead: (p, c) => '<b class="num">' + p + '%</b> say they now study more (' + n(c) + (Math.round(+c) === 1 ? ' answer' : ' answers') + ')',
+      svMore: ['A lot more', 'A bit more', 'The same', 'Less'], svQ2: 'Would they recommend it to friends?', svRec: ['Yes', 'Maybe', 'No'], svNone: 'No answers yet. Students see the question after their third study session.',
+      ret: ['Came back on a later day', 'Came back the next day', 'Came back a week or more later'],
+      intents: ['Opened the Pro page', 'Tapped “Subscribe to Pro”', 'Opened the store', 'Picked a pack and tapped “Buy”', 'Watched a full ad', 'Spun the wheel'], intV: (p, c) => stu(p) + ' · ' + n(c) + (Math.round(+c) === 1 ? ' tap' : ' taps'),
+      stPack: 'Pack', stStu: 'Students', stTaps: 'Taps', stDm: 'Diamonds', stTk: 'Tokens', sar: ' SAR',
+      subV: (h, c) => h + ' h · ' + n(c) + (Math.round(+c) === 1 ? ' session' : ' sessions'), subNone: 'No study sessions yet.', hourTip: (i, m) => i + ':00 · ' + hrs(m) + ' h',
+      SUBJ: { math: 'Maths', physics: 'Physics', chem: 'Chemistry', bio: 'Biology', eng: 'English', ar: 'Arabic', prog: 'Coding', history: 'History', study: 'Study', other: 'Other' },
+      cols: { name: 'Student', team: 'Team', minutes: 'Study hours', min7: 'Hours, last 7 days', sessions: 'Sessions', days: 'Active days', visits: 'Visits', before: 'Before the game', sv_more: 'Feedback', invited: 'Invited', invited_by: 'Invited by', buy: 'Buy taps', created_at: 'Joined', last_seen: 'Last seen' },
+      solo: 'solo', noStudents: 'No students yet.', svShort: { '4': 'a lot more', '3': 'a bit more', '2': 'the same', '1': 'less' }, recShort: { yes: 'recommends', maybe: 'maybe recommends', no: 'would not recommend' },
+      tCols: ['Team', 'Owner', 'Members', 'Study hours', 'Last 7 days'], h: ' h', noTeams: 'No teams yet.', noFeed: 'No activity yet.', min: ' min',
+      KIND: { open: 'opened the game', resume: 'came back to the game', join: 'signed up', login: 'logged in', login_device: 'logged in on a new phone', study: 'finished a study session', study_start: 'started a study session', team_create: 'created a team', team_join: 'joined a team', farm_new: 'started a farm', build: 'bought something for the farm', pro_view: 'opened the Pro page', pro_tap: 'tapped “Subscribe to Pro”', pro_off: 'turned Pro off', store_view: 'opened the store', store_tap: 'tapped “Buy” on a pack', ad: 'watched an ad', wheel: 'spun the wheel', invite_copy: 'copied their invite code', ref: 'joined with a friend’s invite code', survey: 'answered the feedback question', survey_later: 'put off the feedback question', notice_ok: 'read the welcome notice' },
+      evMore: { '4': 'studies a lot more', '3': 'studies a bit more', '2': 'studies the same', '1': 'studies less' }, evRec: { yes: 'would recommend it', maybe: 'might recommend it', no: 'would not recommend it' }
+    }
+  };
+  const t = (k) => TX[LANG][k];
+  const ago = (ts) => t('ago')(Math.max(0, (Date.now() - Date.parse(ts)) / 1000));
+  const dayL = (d) => { const x = new Date(d + 'T12:00:00'); return x.getDate() + '/' + (x.getMonth() + 1); };
+  const riyadhDay = (ts) => new Date(Date.parse(ts) + 3 * 3600e3).toISOString().slice(0, 10);
+
+  let PIN = '', DATA = null, sortK = 'minutes', sortDir = -1, timer = 0, lastAt = 0, errK = '';
+  try { PIN = sessionStorage.getItem('kvAdminPin') || localStorage.getItem('kvAdminPin') || ''; } catch (e) {}
+  const setErr = (k) => { errK = k || ''; $('pinErr').textContent = errK ? t(errK) : ''; };
+
+  function applyLang() {
+    document.documentElement.lang = LANG; document.documentElement.dir = AR() ? 'rtl' : 'ltr'; document.title = t('title');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.getAttribute('data-t')); });
+    document.querySelectorAll('[data-ta]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-ta'))); });
+    setErr(errK); if (DATA) render();
+  }
+  document.querySelectorAll('.tb.lg').forEach((b) => b.addEventListener('click', () => { LANG = AR() ? 'en' : 'ar'; try { localStorage.setItem('kvAdminLang', LANG); } catch (e) {} applyLang(); }));
+
+  async function load(first) {
+    if (!CFG.url || /YOUR-PROJECT/.test(CFG.url)) { setErr('errCfg'); return; }
+    try {
+      const j = await post('kv_admin', { p_pin: PIN, p_tz: 'Asia/Riyadh' });
+      if (!j || j.ok === false) { show(false); setErr(j && j.err === 'wait' ? 'errWait' : 'errPin'); return; }
+      DATA = j; lastAt = Date.now(); setErr(''); show(true); render();
+      try { sessionStorage.setItem('kvAdminPin', PIN); localStorage.setItem('kvAdminPin', PIN); } catch (e) {}
+    } catch (e) { if (first) { show(false); setErr('errNet'); } }
+    clearTimeout(timer); timer = setTimeout(() => load(false), 30000);
+  }
+  function show(on) { $('gate').style.display = on ? 'none' : ''; $('dash').style.display = on ? 'block' : 'none'; }
+  setInterval(() => { if (lastAt && DATA) $('upd').textContent = t('upd')(ago(new Date(lastAt).toISOString())); }, 5000);
+
+  function render() {
+    const D = DATA, T = D.totals || {}, R = D.retention || {}, P = D.players || [];
+    $('upd').textContent = t('updNow');
+    // the finding first
+    const days = Math.max(1, Math.ceil((Date.now() - Date.parse(T.first_at || new Date().toISOString())) / 864e5));
+    const avgSes = T.sessions ? T.minutes / T.sessions : 0;
+    $('headline').textContent = T.players ? t('head')(T, R, days) : t('noOne');
+    $('subline').textContent = T.players ? t('sub')(T, T.minutes / Math.max(1, T.players), avgSes) : t('noOneSub');
+    const k = (v, l, s, cls) => '<div class="k' + (cls ? ' ' + cls : '') + '"><b class="num">' + v + '</b><span>' + esc(l) + '</span>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>';
+    $('kpis').innerHTML = [
+      k(n(T.players), t('kPlayers')(T.players), T.online ? t('kOnline')(T.online, T.studying_now) : t('kNoOnline'), 'hl'),
+      k(n(T.active_1h), t('k1h'), t('k1hS')(T.active_today, T.active_7d)),
+      k(hrs(T.minutes), t('kHrs'), t('kHrsS')(hrs(T.minutes_today), hrs(T.minutes_7d)), 'hl'),
+      k(n(T.sessions), t('kSes')(T.sessions), t('kSesS')(pct(T.full_sessions, T.sessions))),
+      k(R.d1_base ? pct(R.came_back, R.d1_base) + '%' : '–', t('kBack'), R.d1_base ? t('kBackS')(R.came_back, R.d1_base) : t('kBackWait')),
+      k(n(T.visits), t('kVis')(T.visits), T.players ? t('kVisS')(n1(T.visits / T.players)) : ''),
+      k(n(T.invited), t('kInv'), T.players ? t('kInvS')(pct(T.invited, T.players)) : ''),
+      k(n(T.teams), t('kTeams')(T.teams), '')
+    ].join('');
+    const start = T.first_at ? riyadhDay(T.first_at) : '';
+    renderDaily((D.daily || []).filter((r) => !start || r.d >= start));
+    // what they said at sign-up: days a week and hours a day (their own estimate)
+    const BD = P.filter((p) => has(p.bd)), BH = P.filter((p) => has(p.bh));
+    const avgD = BD.length ? BD.reduce((a, p) => a + (+p.bd), 0) / BD.length : 0, avgH = BH.length ? BH.reduce((a, p) => a + (+p.bh), 0) / BH.length / 60 : 0;
+    const act = P.filter((p) => p.days > 0), inGame = act.length ? act.reduce((a, p) => a + p.minutes / p.days, 0) / act.length : 0;
+    const after = inGame / 60, ch = avgH > 0 && act.length ? Math.round((after - avgH) / avgH * 100) : null;
+    $('cmp').innerHTML = '<div class="c1"><b class="num">' + n1(avgH) + '</b><span>' + esc(t('cBefore')) + '</span></div><div class="arrow" aria-hidden="true">' + t('arrow') + '</div><div class="c2"><b class="num">' + n1(after) + '</b><span>' + esc(t('cAfter')) + (ch !== null ? ' · <b class="num" style="display:inline;font-size:inherit;color:' + (ch >= 0 ? 'var(--grn)' : 'var(--red)') + '">' + (ch >= 0 ? '+' : '') + ch + '%</b>' : '') + '</span></div>';
+    $('cmpNote').textContent = BD.length || BH.length ? t('cmpNote')(Math.max(BD.length, BH.length), avgD) : t('cmpNone');
+    const dl = t('bdL'), hl = t('bhL'), same = (v, k) => has(v) && Math.abs(+v - +k) < 1e-6;
+    const db = (lab, c, tot) => '<div class="bar"><span>' + esc(lab) + '</span><span class="tr"><i style="width:' + pct(c, tot) + '%"></i></span><span class="v num">' + n(c) + '</span></div>';
+    $('dist').innerHTML = '<h3>' + esc(t('dH')) + '</h3><div class="bars">' + DK.map((k) => db(dl[k], BD.filter((p) => same(p.bd, k)).length, BD.length)).join('') + '</div>'
+      + '<h3>' + esc(t('hH')) + '</h3><div class="bars">' + HK.map((k) => db(hl[k], BH.filter((p) => same(p.bh, k)).length, BH.length)).join('') + '</div>';
+    // what they said
+    const SV = D.survey || { n: 0, more: {}, rec: {} }, svn = +SV.n || 0, M = SV.more || {}, RC = SV.rec || {};
+    const sb = (l, v, color) => '<div class="bar"><span>' + esc(l) + '</span><span class="tr"><i style="width:' + pct(v, svn) + '%;background:' + color + '"></i></span><span class="v num">' + pct(v, svn) + '% · ' + n(v) + '</span></div>';
+    const sm = t('svMore'), sr = t('svRec'), moreYes = (+M['4'] || 0) + (+M['3'] || 0);
+    $('survey').innerHTML = svn ? '<p class="svh">' + t('svHead')(pct(moreYes, svn), svn) + '</p>'
+      + '<div class="bars">' + sb(sm[0], +M['4'] || 0, 'var(--grn)') + sb(sm[1], +M['3'] || 0, '#9fe0b4') + sb(sm[2], +M['2'] || 0, 'var(--mute)') + sb(sm[3], +M['1'] || 0, 'var(--red)') + '</div>'
+      + '<p class="svq">' + esc(t('svQ2')) + '</p><div class="bars">' + sb(sr[0], +RC.yes || 0, 'var(--grn)') + sb(sr[1], +RC.maybe || 0, 'var(--gold)') + sb(sr[2], +RC.no || 0, 'var(--red)') + '</div>'
+      : '<div class="empty">' + esc(t('svNone')) + '</div>';
+    // came back
+    const rb = (l, a, b) => '<div class="bar"><span>' + esc(l) + '</span><span class="tr"><i style="width:' + pct(a, b) + '%;background:var(--grn)"></i></span><span class="v num">' + pct(a, b) + '% · ' + n(a) + '/' + n(b) + '</span></div>';
+    const rl = t('ret');
+    $('ret').innerHTML = rb(rl[0], R.came_back, R.d1_base) + rb(rl[1], R.d1_back, R.d1_base) + rb(rl[2], R.d7_back, R.d7_base);
+    // wanting to buy
+    const I = {}; (D.intents || []).forEach((x) => { I[x.kind] = x; });
+    const il = t('intents'), ib = (key, l, color) => { const x = I[key] || { n: 0, people: 0 }; const mx = Math.max(1, T.players || 1); return '<div class="bar"><span>' + esc(l) + '</span><span class="tr"><i style="width:' + pct(x.people, mx) + '%;background:' + color + '"></i></span><span class="v vt">' + esc(t('intV')(x.people, x.n)) + '</span></div>'; };
+    $('intent').innerHTML = ib('pro_view', il[0], 'var(--acc)') + ib('pro_tap', il[1], 'var(--gold)') + ib('store_view', il[2], 'var(--acc)') + ib('store_tap', il[3], 'var(--gold)') + ib('ad', il[4], 'var(--grn)') + ib('wheel', il[5], 'var(--grn)');
+    const SB = (D.store || []).filter((x) => x.usd !== '?').sort((a, b) => +a.usd - +b.usd);
+    $('storeBy').innerHTML = SB.length ? '<table><thead><tr><th>' + esc(t('stPack')) + '</th><th class="n">' + esc(t('stStu')) + '</th><th class="n">' + esc(t('stTaps')) + '</th></tr></thead><tbody>' + SB.map((x) => '<tr><td>' + esc(x.kind === 'dm' ? t('stDm') : t('stTk')) + ' · <span class="vt">' + esc(SAR(x.usd) + t('sar')) + '</span></td><td class="n"><span class="num">' + n(x.people) + '</span></td><td class="n"><span class="num">' + n(x.n) + '</span></td></tr>').join('') + '</tbody></table>' : '';
+    // subjects and hours
+    const SJ = t('SUBJ'), S = (D.subjects || []).slice(0, 8), smax = Math.max(1, ...S.map((x) => +x.m));
+    $('subj').innerHTML = S.length ? S.map((x) => '<div class="bar"><span>' + esc(SJ[x.s] || x.s) + '</span><span class="tr"><i style="width:' + Math.round(x.m / smax * 100) + '%"></i></span><span class="v vt">' + esc(t('subV')(hrs(x.m), x.n)) + '</span></div>').join('') : '<div class="empty">' + esc(t('subNone')) + '</div>';
+    const H = new Array(24).fill(0); (D.hours || []).forEach((x) => { H[x.h] = +x.m; }); const hmax = Math.max(1, ...H);
+    $('hours').innerHTML = H.map((v, i) => '<i title="' + esc(t('hourTip')(i, v)) + '" style="height:' + Math.max(2, Math.round(v / hmax * 100)) + '%"></i>').join('');
+    $('hoursL').innerHTML = H.map((v, i) => '<span>' + (i % 3 === 0 ? i : '') + '</span>').join('');
+    $('play').disabled = !T.players;
+    $('rpLegend').innerHTML = '<span><i style="background:var(--acc)"></i>' + esc(t('rpLegH')) + '</span><span><i style="background:var(--grn)"></i>' + esc(t('rpLegP')) + '</span>';
+    if (!$('rp').hidden) rpFrame(Math.min(1, RP.x / Math.max(1, RP.rows.length)));
+    renderPlayers(); renderTeams(D.teams || []); renderFeed(D.recent || []);
+  }
+
+  // ------------------------------------------------------------------ the trial's story, day by day: tap play and every number grows the way it did
+  const RP = { raf: 0, t0: 0, dur: 0, paused: false, elapsed: 0, rows: [], S: [], x: 0 };
+  const fmtDay = (d) => { try { return new Intl.DateTimeFormat(AR() ? 'ar-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(d + 'T12:00:00')); } catch (e) { return d; } };
+  const ease = (f) => f * f * (3 - 2 * f);
+  function rpOpen() {
+    if (!DATA) return; const T = DATA.totals || {}, start = T.first_at ? riyadhDay(T.first_at) : '';
+    const rows = (DATA.daily || []).filter((r) => !start || r.d >= start); if (!rows.length) return;
+    let c = { p: 0, m: 0, s: 0, r: 0, t: 0, i: 0 }; const S = [c];
+    rows.forEach((r) => { c = { p: c.p + (+r.joined || 0), m: c.m + (+r.minutes || 0), s: c.s + (+r.sessions || 0), r: c.r + (+r.returns || 0), t: c.t + (+r.teams_new || 0), i: c.i + (+r.invited_new || 0) }; S.push(c); });
+    RP.rows = rows; RP.S = S; RP.dur = Math.min(16000, Math.max(4500, rows.length * 1000));
+    $('rp').hidden = false; document.body.style.overflow = 'hidden'; rpRestart();
+  }
+  function rpClose() { cancelAnimationFrame(RP.raf); $('rp').hidden = true; document.body.style.overflow = ''; }
+  function rpRestart() {
+    cancelAnimationFrame(RP.raf); RP.paused = false; RP.elapsed = 0; RP.t0 = performance.now(); rpBtn();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { rpFrame(1); rpBtn(true); return; }
+    RP.raf = requestAnimationFrame(rpTick);
+  }
+  function rpTick(ts) { if (RP.paused) return; const p = Math.max(0, Math.min(1, (ts - RP.t0) / RP.dur)); /* a frame's time can sit a hair before t0 */ rpFrame(p); if (p < 1) RP.raf = requestAnimationFrame(rpTick); else rpBtn(true); }
+  function rpBtn(done) { const b = $('rpPause'); b.textContent = RP.paused ? t('rpPlay') : t('rpPause'); b.hidden = !!done; }
+  function rpFrame(p) {
+    const N = RP.rows.length, x = Math.max(0, Math.min(N, p * N)), k = Math.min(N - 1, Math.floor(x)), f = x >= N ? 1 : ease(x - k), A = RP.S[k], B = RP.S[k + 1];
+    const v = {}; ['p', 'm', 's', 'r', 't', 'i'].forEach((q) => { v[q] = A[q] + (B[q] - A[q]) * f; }); RP.x = x;
+    const day = RP.rows[k], L = t('rpK');
+    $('rpDate').textContent = fmtDay(day.d); $('rpDay').textContent = t('rpDay')(k + 1, N); $('rpBar').style.width = (p * 100) + '%';
+    const vals = [n(v.p), hrs(v.m), n(v.s), n(v.r), n(v.t), n(v.i)], inc = [+day.joined || 0, hrs(+day.minutes || 0), +day.sessions || 0, +day.returns || 0, +day.teams_new || 0, +day.invited_new || 0];
+    $('rpGrid').innerHTML = vals.map((val, j) => '<div class="rp-k"><b class="num">' + val + '</b><span>' + esc(L[j]) + '</span><small>' + (inc[j] && inc[j] !== '0' ? esc(t('rpInc')(inc[j])) : '') + '</small></div>').join('');
+    $('rpEnd').textContent = p >= 1 ? t('rpEnd')(N, RP.S[N].p, hrs(RP.S[N].m), RP.S[N].r) : '';
+    rpDraw();
+  }
+  function rpDraw() {
+    const s = $('rpSvg'), box = $('rpFig'), W = s.clientWidth || box.clientWidth, H = s.clientHeight || box.clientHeight || 260; if (W < 120 || !RP.S.length) return;
+    const N = RP.rows.length, rtl = AR(), padX = 14, padT = 18, padB = 26, fin = RP.S[N], mh = Math.max(60, fin.m), mp = Math.max(1, fin.p);
+    const X = (i) => { const u = i / Math.max(1, N); return rtl ? W - padX - u * (W - 2 * padX) : padX + u * (W - 2 * padX); };
+    const yH = (m) => H - padB - (m / mh) * (H - padT - padB), yP = (q) => H - padB - (q / mp) * (H - padT - padB);
+    const k = Math.min(N - 1, Math.floor(RP.x)), f = RP.x >= N ? 1 : ease(RP.x - k), pts = [];
+    for (let i = 0; i <= k; i++) pts.push([X(i), RP.S[i]]);
+    const A = RP.S[k], B = RP.S[k + 1], cur = { m: A.m + (B.m - A.m) * f, p: A.p + (B.p - A.p) * f }; pts.push([X(k + f), cur]);
+    let out = '';
+    for (let i = 0; i <= 3; i++) { const yy = padT + (H - padT - padB) * i / 3; out += '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(255,255,255,.07)"/>'; }
+    const area = 'M' + X(0) + ',' + (H - padB) + ' ' + pts.map((q) => 'L' + q[0] + ',' + yH(q[1].m)).join(' ') + ' L' + pts[pts.length - 1][0] + ',' + (H - padB) + ' Z';
+    out += '<path d="' + area + '" fill="rgba(165,143,245,.32)"/><polyline points="' + pts.map((q) => q[0] + ',' + yH(q[1].m)).join(' ') + '" fill="none" stroke="#a58ff5" stroke-width="2.5" stroke-linejoin="round"/>';
+    out += '<polyline points="' + pts.map((q) => q[0] + ',' + yP(q[1].p)).join(' ') + '" fill="none" stroke="#5fd08a" stroke-width="3" stroke-linejoin="round"/>';
+    const last = pts[pts.length - 1]; out += '<circle cx="' + last[0] + '" cy="' + yP(last[1].p) + '" r="5" fill="#5fd08a"/><circle cx="' + last[0] + '" cy="' + yH(last[1].m) + '" r="4.5" fill="#a58ff5"/>';
+    const every = Math.max(1, Math.ceil(N / Math.max(2, Math.floor(W / 70))));
+    RP.rows.forEach((r, i) => { if (i <= k && (i % every === 0 || i === k)) out += '<text x="' + X(i + 1) + '" y="' + (H - 8) + '" fill="#8d86b3" font-size="11" text-anchor="middle">' + esc(dayL(r.d)) + '</text>'; });
+    s.innerHTML = out;
+  }
+  $('play').addEventListener('click', rpOpen);
+  $('rpClose').addEventListener('click', rpClose);
+  $('rpAgain').addEventListener('click', rpRestart);
+  $('rpPause').addEventListener('click', () => { if (RP.paused) { RP.paused = false; RP.t0 = performance.now() - RP.elapsed; RP.raf = requestAnimationFrame(rpTick); } else { RP.paused = true; RP.elapsed = performance.now() - RP.t0; cancelAnimationFrame(RP.raf); } rpBtn(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('rp').hidden) rpClose(); });
+  new ResizeObserver(() => { if (!$('rp').hidden) rpDraw(); }).observe($('rpFig'));
+
+
+  let dailyRows = [];
+  function renderDaily(rows) {
+    dailyRows = rows;
+    const s = $('dailySvg'), box = $('dailyFig'), rtl = AR();
+    const W = s.clientWidth || box.clientWidth, H = s.clientHeight || 280, padB = 26, padT = 14, padX = 34; if (W < 120) return;
+    const mx = Math.max(60, ...rows.map((r) => +r.minutes)), ax = Math.max(2, ...rows.map((r) => +r.active));
+    // at least 7 slots, so the first days of the pilot don't turn into giant bars
+    const bw = (W - padX * 2) / Math.max(7, rows.length), y = (v) => H - padB - (v / mx) * (H - padB - padT), ya = (v) => H - padB - (v / ax) * (H - padB - padT);
+    const X = (i) => (rtl ? W - padX - (i + 1) * bw : padX + i * bw), every = Math.max(1, Math.ceil(40 / bw));
+    let out = '';
+    for (let i = 0; i <= 4; i++) { const yy = padT + (H - padB - padT) * i / 4; out += '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(255,255,255,.07)"/>'; }
+    rows.forEach((r, i) => { const x = X(i), h = H - padB - y(+r.minutes);
+      out += '<rect x="' + (x + bw * .18) + '" y="' + y(+r.minutes) + '" width="' + (bw * .64) + '" height="' + Math.max(0, h) + '" rx="4" fill="#a58ff5"><title>' + esc(t('tipDay')(r.d, r.minutes, r.active)) + '</title></rect>';
+      if ((rows.length - 1 - i) % every === 0) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" fill="#8d86b3" font-size="11" text-anchor="middle">' + esc(dayL(r.d)) + '</text>';
+      if (+r.minutes > 0 && bw >= 30) out += '<text x="' + (x + bw / 2) + '" y="' + (y(+r.minutes) - 5) + '" fill="#d8ceff" font-size="10.5" text-anchor="middle">' + hrs(r.minutes) + '</text>'; });
+    if (rows.length > 1) out += '<polyline points="' + rows.map((r, i) => (X(i) + bw / 2) + ',' + ya(+r.active)).join(' ') + '" fill="none" stroke="#5fd08a" stroke-width="2.5" stroke-linejoin="round"/>';
+    rows.forEach((r, i) => { out += '<circle cx="' + (X(i) + bw / 2) + '" cy="' + ya(+r.active) + '" r="3.5" fill="#5fd08a"><title>' + esc(t('axAct')(r.active)) + '</title></circle>'; });
+    const startX = rtl ? W - 4 : 4, endX = rtl ? 4 : W - 4;
+    out += '<text x="' + startX + '" y="' + (padT + 4) + '" fill="#a58ff5" font-size="11" text-anchor="' + (rtl ? 'end' : 'start') + '">' + esc(t('axMin')(mx)) + '</text><text x="' + endX + '" y="' + (padT + 4) + '" fill="#5fd08a" font-size="11" text-anchor="' + (rtl ? 'start' : 'end') + '">' + esc(t('axAct')(ax)) + '</text>';
+    s.innerHTML = out;
+    if (!renderDaily.ro) { renderDaily.ro = new ResizeObserver(() => { if (DATA) renderDaily(dailyRows); }); renderDaily.ro.observe(box); }
+  }
+
+  const svTxt = (p) => { if (!p.sv_more && !p.sv_rec) return '–'; const a = t('svShort')[p.sv_more] || '', b = t('recShort')[p.sv_rec] || ''; return a && b ? a + ' · ' + b : a || b; };
+  const COLS = () => {
+    const C = t('cols'), rng = (x) => (x ? '<span class="num">' + esc(x) + '</span>' : ''), bf = (p) => { const d = has(p.bd) ? DS[String(+p.bd)] || '' : '', h = has(p.bh) ? HS[String(+p.bh)] || '' : ''; return d || h ? t('bShort')(rng(d), rng(h)) : '–'; };
+    return [
+      ['name', C.name, (p) => '<span class="on' + (p.studying_now ? ' s' : p.online ? ' y' : '') + '"></span>' + esc(p.name) + (p.username ? ' <small class="un">@' + esc(p.username) + '</small>' : '')],
+      ['team', C.team, (p) => (p.team ? '<span class="tag">' + esc(p.team) + '</span>' : '<span style="color:var(--mute)">' + esc(t('solo')) + '</span>')],
+      ['minutes', C.minutes, (p) => hrs(p.minutes), 1], ['min7', C.min7, (p) => hrs(p.min7), 1], ['sessions', C.sessions, (p) => n(p.sessions), 1],
+      ['days', C.days, (p) => n(p.days), 1], ['visits', C.visits, (p) => n(p.visits), 1], ['before', C.before, (p) => bf(p)], ['sv_more', C.sv_more, (p) => esc(svTxt(p))],
+      ['invited', C.invited, (p) => n(p.invited), 1], ['invited_by', C.invited_by, (p) => esc(p.invited_by || '–')], ['buy', C.buy, (p) => n((+p.pro_taps || 0) + (+p.store_taps || 0)), 1],
+      ['created_at', C.created_at, (p) => esc(ago(p.created_at))], ['last_seen', C.last_seen, (p) => esc(ago(p.last_seen))]
+    ];
+  };
+  function renderPlayers() {
+    const cols = COLS(), P = (DATA.players || []).slice(), c = cols.find((x) => x[0] === sortK) || cols[2];
+    const val = (p) => (c[0] === 'before' ? (has(p.bh) ? +p.bh : -1) : c[0] === 'sv_more' ? +p.sv_more || 0 : c[0] === 'buy' ? (+p.pro_taps || 0) + (+p.store_taps || 0) : p[c[0]]);
+    P.sort((a, b) => { const va = val(a), vb = val(b); if (typeof va === 'number' || typeof vb === 'number') return ((+va || 0) - (+vb || 0)) * sortDir; return String(va || '').localeCompare(String(vb || ''), LANG) * sortDir; });
+    $('pt').querySelector('thead').innerHTML = '<tr>' + cols.map((x) => '<th class="' + (x[3] ? 'n' : '') + '" data-k="' + x[0] + '">' + esc(x[1]) + (x[0] === sortK ? (sortDir < 0 ? ' ↓' : ' ↑') : '') + '</th>').join('') + '</tr>';
+    $('pt').querySelector('tbody').innerHTML = P.length ? P.map((p) => '<tr>' + cols.map((x) => '<td class="' + (x[3] ? 'n' : '') + '" data-l="' + esc(x[1]) + '">' + (x[3] ? '<span class="num">' + x[2](p) + '</span>' : x[2](p)) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + cols.length + '" class="empty">' + esc(t('noStudents')) + '</td></tr>';
+  }
+  $('pt').addEventListener('click', (e) => { const th = e.target.closest('th[data-k]'); if (!th) return; const k = th.getAttribute('data-k'); if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = -1; } renderPlayers(); });
+  function renderTeams(rows) {
+    const C = t('tCols'), u = t('h');
+    $('tt').querySelector('thead').innerHTML = '<tr><th>' + esc(C[0]) + '</th><th>' + esc(C[1]) + '</th><th class="n">' + esc(C[2]) + '</th><th class="n">' + esc(C[3]) + '</th><th class="n">' + esc(C[4]) + '</th></tr>';
+    $('tt').querySelector('tbody').innerHTML = rows.length ? rows.map((r) => '<tr><td data-l="' + esc(C[0]) + '">' + esc(r.name || r.code) + ' <span class="tag">' + esc(r.code) + '</span></td><td data-l="' + esc(C[1]) + '">' + esc(r.owner || '–') + '</td><td class="n" data-l="' + esc(C[2]) + '"><span class="num">' + n(r.members) + '</span></td><td class="n" data-l="' + esc(C[3]) + '"><span class="vt">' + hrs(r.minutes) + u + '</span></td><td class="n" data-l="' + esc(C[4]) + '"><span class="vt">' + hrs(r.min7) + u + '</span></td></tr>').join('') : '<tr><td colspan="5" class="empty">' + esc(t('noTeams')) + '</td></tr>';
+  }
+  function renderFeed(rows) {
+    const K = t('KIND'), SJ = t('SUBJ'), mn = t('min');
+    const txt = (e) => { const d = e.data || {}; let x = K[e.kind] || e.kind;
+      if (e.kind === 'study') x += ' · ' + n(d.m) + mn + (d.s ? ' · ' + (SJ[d.s] || d.s) : '');
+      if (e.kind === 'study_start' && d.m) x += ' · ' + n(d.m) + mn;
+      if ((e.kind === 'team_create' || e.kind === 'team_join') && d.c) x += ' · ' + d.c;
+      if (e.kind === 'store_tap' && d.usd) x += ' · ' + SAR(d.usd) + t('sar');
+      if (e.kind === 'survey') { const a = t('evMore')[d.more], b = t('evRec')[d.rec]; if (a) x += ' · ' + a; if (b) x += ' · ' + b; }
+      return x; };
+    $('feed').innerHTML = rows.length ? rows.map((e) => '<div class="ev"><time>' + esc(ago(e.t)) + '</time><span><b>' + esc(e.name || '?') + '</b> ' + esc(txt(e)) + '</span></div>').join('') : '<div class="empty">' + esc(t('noFeed')) + '</div>';
+  }
+  $('csv').addEventListener('click', () => {
+    if (!DATA) return;
+    const MORE = { '4': 'a_lot_more', '3': 'a_bit_more', '2': 'same', '1': 'less' };
+    const head = ['name', 'username', 'team', 'joined', 'last_seen', 'days_active', 'visits', 'sessions', 'study_hours', 'hours_last_7_days', 'before_days_per_week', 'before_hours_per_day', 'feedback_study_more', 'feedback_recommend', 'invited_by', 'invited', 'pro_taps', 'store_taps', 'ads'];
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const lines = [head.join(',')].concat((DATA.players || []).map((p) => [p.name, p.username || '', p.team, p.created_at, p.last_seen, p.days, p.visits, p.sessions, Math.round((+p.minutes || 0) / 6) / 10, Math.round((+p.min7 || 0) / 6) / 10, has(p.bd) ? +p.bd : '', has(p.bh) ? Math.round(+p.bh / 6) / 10 : '', MORE[p.sv_more] || '', p.sv_rec || '', p.invited_by, p.invited, p.pro_taps, p.store_taps, p.ads].map(q).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'knowverse-students.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $('refresh').addEventListener('click', () => load(false));
+  $('out').addEventListener('click', () => { try { sessionStorage.removeItem('kvAdminPin'); localStorage.removeItem('kvAdminPin'); } catch (e) {} PIN = ''; DATA = null; lastAt = 0; show(false); $('pin').value = ''; setErr(''); });
+  $('pinForm').addEventListener('submit', (e) => { e.preventDefault(); PIN = $('pin').value.trim(); setErr(''); load(true); });
+  applyLang();
+  if (PIN) load(true);
+}
+</script>
+</body>
+</html>
