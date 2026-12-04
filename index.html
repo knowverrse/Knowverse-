@@ -7009,7 +7009,7 @@ class Component extends DCLogic {
     this._pal = []; const tx = root.clientWidth * .5, ty = root.clientHeight * .5;
     [R.plL, R.plP].forEach((el) => { if (!el || !el.offsetWidth) return; const lx = el.offsetWidth * .5, ly = el.offsetHeight * (350 / 1300); el.style.transformOrigin = lx + 'px ' + ly + 'px'; this._pal.push({ el: el, dx: tx - (el.offsetLeft + lx), dy: ty - (el.offsetTop + ly) }); });
     this._z0 = this.landZoom(); this._view = this.landView(); const S = this.kvShowcase(); this._F.setCinema({ x: S.landmark[0], y: S.landmark[1], z: this._z0 / 40 });
-    this._fly = { t0: performance.now(), T: this.reduced() ? 1800 : 4200, P: this.profile() };
+    this._fly = { t0: performance.now(), T: this._quickBack ? 700 : this.reduced() ? 1800 : 4200, P: this.profile() };
     if (!this._raf) this._raf = requestAnimationFrame((n) => this.tick(n));
   }
 
@@ -11684,7 +11684,7 @@ class Component extends DCLogic {
       for (const o of farm.objs) if (!objs.find((q) => q.id === o.id)) { invalidate(o); if (itemOf(o) && itemOf(o).flat) flatChanged = true; }
       farm.objs = objs; if (f.land && f.land.length) farm.land = f.land.map((r) => r.slice()); if (f.feed) farm.feed = f.feed; orderDirty = true; if (landChanged) buildFarmTex(); if (flatChanged) pathsDirty = true; if (sel && !objs.includes(sel)) sel = objs.find((q) => q.id === sel.id) || null;
     };
-    const resize = () => { if (!canvas) return; DPR = Math.min(2, window.devicePixelRatio || 1) * RS; if (ART.setDpr) ART.setDpr(DPR); W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; const bw = Math.round(W * DPR), bh = Math.round(H * DPR); if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; } };
+    const resize = () => { if (!canvas) return; let cap = 2; try { if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && Math.min(window.innerWidth || 0, window.innerHeight || 0) >= 700) cap = 1.5; } catch (e) {} DPR = Math.min(cap, window.devicePixelRatio || 1) * RS; if (ART.setDpr) ART.setDpr(DPR); W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; const bw = Math.round(W * DPR), bh = Math.round(H * DPR); if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; } };
     const prewarm = (ms) => { // build sprites for the current zoom (idle time) so the first visible frame has everything
       if (orderDirty) sortObjs(); const t0 = performance.now(), v = view(); let n = 0;
       for (const o of order) { if (performance.now() - t0 > (ms || 8)) return false; if (o._front || !visibleRect(o, v, 300) || (DRIVE && itemOf(o) && itemOf(o).machine && !farm.own)) continue; if ((isHab(o) && o.k !== 'opond') || (itemOf(o) || {}).cover) { getSprite(o, 'back', true); getSprite(o, 'front', true); } else if (!ANIMATED[o.k]) getSprite(o, null, true); n++; }
@@ -12293,12 +12293,12 @@ class Component extends DCLogic {
   // item pictures for the shop, drawn with the farm's own art: one per idle slice, kept for reuse
   thumbRef(id) {
     this._thR = this._thR || {}; if (this._thR[id]) return this._thR[id];
-    return (this._thR[id] = (el) => { if (!el) return; this._thMount = this._thMount || new Map(); this._thMount.set(el, id); const c = (this._thC || {})[id]; if (c) this.blit(el, c); else this.queueThumb(id); });
+    return (this._thR[id] = (el) => { if (!el) return; this._thMount = this._thMount || new Map(); if (this._thMount.size > 60) this._thMount.forEach((v, e2) => { if (!e2.isConnected) this._thMount.delete(e2); }); this._thMount.set(el, id); const c = (this._thC || {})[id]; if (c) this.blit(el, c); else this.queueThumb(id); });
   }
   blit(el, c) { const g = el.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, el.width, el.height); g.drawImage(c, 0, 0, el.width, el.height); }
   queueThumb(id) {
     this._thQ = this._thQ || []; if (this._thQ.indexOf(id) < 0) this._thQ.push(id); if (this._thBusy) return; this._thBusy = true;
-    const run = () => { const t0 = performance.now(), F = this._F; while (this._thQ.length && performance.now() - t0 < 7) { const k = this._thQ.shift(), c = document.createElement('canvas'); c.width = 176; c.height = 140; try { const kk = k.split('@'); F.thumb(c, kk[0], kk[1] || null, null, 0); } catch (e) {} (this._thC = this._thC || {})[k] = c; (this._thMount || new Map()).forEach((v, el) => { if (v === k && el.isConnected) this.blit(el, c); }); }
+    const run = () => { const t0 = performance.now(), F = this._F; while (this._thQ.length && performance.now() - t0 < 7) { const k = this._thQ.shift(), c = document.createElement('canvas'); c.width = 176; c.height = 140; try { const kk = k.split('@'); F.thumb(c, kk[0], kk[1] || null, null, 0); } catch (e) {} (this._thC = this._thC || {})[k] = c; { const ks = Object.keys(this._thC); if (ks.length > 160) ks.slice(0, ks.length - 160).forEach((x) => { delete this._thC[x]; }); } (this._thMount || new Map()).forEach((v, el) => { if (v === k && el.isConnected) this.blit(el, c); }); }
       if (this._thQ.length) requestAnimationFrame(run); else this._thBusy = false; };
     requestAnimationFrame(run);
   }
@@ -15802,11 +15802,11 @@ class Component extends DCLogic {
     this.kvNotice();
     let last = null; try { last = JSON.parse(window.localStorage.getItem('kvLast') || 'null'); } catch (e) {}
     const N = window.KVNet;
-    if (last && last.lang && last.done && last.done.kind && (!N || N.registered())) { this._resume = last; this.later(() => { if (this.state.phase === 'langs' && this._resume) this.choose(this._resume.lang); }, 1100); }
+    if (last && last.lang && last.done && last.done.kind && (!N || N.registered())) { this._resume = last; this._quickBack = true; this.later(() => { if (this.state.phase === 'langs' && this._resume) this.choose(this._resume.lang); }, 120); }
   }
   kvDidUpdate(ps) {
     const s = this.state;
-    if (ps.phase !== 'arrived' && s.phase === 'arrived' && this._resume) this.later(() => this.kvResume(), 500);
+    if (ps.phase !== 'arrived' && s.phase === 'arrived' && this._resume) this.later(() => this.kvResume(), this._quickBack ? 80 : 500);
     if (s.sess !== ps.sess && this._own && !this._visit) { try { if (s.sess) window.localStorage.setItem('kvSess', JSON.stringify(s.sess)); else window.localStorage.removeItem('kvSess'); } catch (e) {} }
     this.kvDeepStep(ps);
     // the sign-up card: a wrong or missing answer is brought into sight (the button stays at the bottom, the field may be far above)
@@ -15833,7 +15833,8 @@ class Component extends DCLogic {
     if (d.kind === 'solo') { if (!this.loadOwn('solo')) return; }
     else { let T = null; try { T = window.localStorage.getItem('kvTeam:' + d.c); } catch (e) {} if (!T) return; }
     this.flowGo('done', false, { done: { kind: d.kind, n: d.n || '', c: d.c || undefined }, copied: false });
-    this.later(() => { if (this.state.step === 'done' && !this.state.own) this.flowLeave(() => this.ownScene(true, () => this.flowGo('farm'))); }, 420);
+    this.later(() => { if (this.state.step === 'done' && !this.state.own) this.flowLeave(() => this.ownScene(true, () => this.flowGo('farm'))); }, this._quickBack ? 40 : 420);
+    this._quickBack = false;
   }
   kvSaveLast() { const d = this.state.done || {}; if (!d.kind || !this.state.lang) return; try { window.localStorage.setItem('kvLast', JSON.stringify({ lang: this.state.lang, done: { kind: d.kind, n: d.n || '', c: d.c || null } })); } catch (e) {} }
   kvEntered() {
