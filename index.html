@@ -16017,33 +16017,33 @@ class Component extends DCLogic {
   }
   kvNoticeText(lang) {
     return lang === 'en' ? {
-      tag: 'Important', other: 'العربية', h: 'Before you start, please read this',
-      p: 'Hi! This is a trial version of Knowverse, made to test the idea and hear what you think.',
-      li: [['💳', ['Every price you see in the store, on the subscription or anywhere else is ', ['for the trial only'], ': nothing is ever charged. Pick whatever you like.']],
-        ['⭐', ['The ', ['Pro subscription is free'], ' for you. Please turn it on, so you can try everything in the game.']],
-        ['💬', ['Found a bug or have a note? Send it to me on WhatsApp:']]],
+      tag: 'Important', other: 'العربية', h: 'Just read this page',
+      p: 'It’s the only part meant for you. The long texts elsewhere in the game are for the development team, so you can skip them.',
+      li: [['💳', ['All prices are ', ['for the trial only'], ': nothing is ever charged.']],
+        ['⭐', [['Pro is free'], ' for you: turn it on and try everything.']],
+        ['💬', ['Any problem or note? Message me on WhatsApp:']]],
       wa: 'Message me on WhatsApp',
-      sorry: 'Sorry in advance for anything rough in the quality or the details: I built the whole game on my phone, in a short time, so it may not be perfectly smooth. It is only a trial, and every one of your opinions matters to me ❤️',
+      sorry: 'Sorry about the quality and the experience: the game is only an interactive prototype that explains the idea to a development team, and I built it all on my phone, so the details aren’t perfect ❤️',
       ok: 'Got it, let’s start', wait: (n) => 'Please read it first… ' + n
     } : {
-      tag: 'مهم', other: 'English', h: 'قبل لا تبدأ، اقرأ هذي',
-      p: 'هلا والله! هذي نسخة تجريبية من Knowverse، سويتها عشان أجرّب الفكرة وأسمع رأيكم.',
-      li: [['💳', ['كل الأسعار اللي تشوفها في المتجر أو الاشتراك أو أي مكان ثاني ', ['للتجربة بس'], '، وما راح ينخصم منك ولا ريال. اختر اللي تبيه براحتك.']],
-        ['⭐', ['اشتراك ', ['Pro مجاني'], ' لك، ولازم تفعّله عشان تجرّب كل شي في اللعبة.']],
-        ['💬', ['إذا واجهت أي خطأ أو عندك ملاحظة، أرسلها لي واتساب:']]],
+      tag: 'مهم', other: 'English', h: 'اقرأ هذي الصفحة بس',
+      p: 'هي الوحيدة اللي موجّهة لك. باقي الكلام الطويل في اللعبة لفريق التطوير، تقدر تتخطاه.',
+      li: [['💳', ['الأسعار ', ['للتجربة بس'], '، وما ينخصم منك شي.']],
+        ['⭐', ['اشتراك ', ['Pro مجاني'], '، فعّله وجرّب كل شي.']],
+        ['💬', ['أي مشكلة أو ملاحظة؟ راسلني واتساب:']]],
       wa: 'راسلني واتساب',
-      sorry: 'وأعتذر لكم مقدماً عن أي نقص في الجودة أو التفاصيل؛ اللعبة طوّرتها كلها من الجوال وبوقت قصير، فممكن ما تكون سلسة مرة. هي تجربة بس، ورأي كل واحد فيكم يهمني ❤️',
+      sorry: 'وأعتذر عن الجودة والتجربة؛ اللعبة نموذج تفاعلي بس يشرح الفكرة لفريق تطوير، وسويتها كلها من الجوال، عشان كذا الجودة والتفاصيل مو مثالية ❤️',
       ok: 'فهمت، يلا نبدأ', wait: (n) => 'اقرأ الملاحظات أول… ' + n
     };
   }
   kvNotice() {
     const pv = this.kvPreview();
-    let seen = null; try { seen = window.localStorage.getItem('knowverseNotice'); } catch (e) {}
+    let seen = null; try { seen = window.localStorage.getItem('knowverseNotice2'); } catch (e) {}  // '2': the shorter note of 5 Dec shows once more to people who saw the first one
     if (seen && !pv) return false;
     let lang = 'ar', left = 6, root = null, tick = 0;
     const close = () => {
       clearInterval(tick); if (root) root.remove(); this._kvnOpen = false;
-      try { window.localStorage.setItem('knowverseNotice', '1'); } catch (e) {}
+      try { window.localStorage.setItem('knowverseNotice2', '1'); } catch (e) {}
       this.kvLog('notice_ok', { lang });
     };
     const draw = () => {
