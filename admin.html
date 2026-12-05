@@ -117,7 +117,7 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
 <main id="dash" class="wrap">
 <div class="top">
 <div class="brand"><span class="dot" aria-hidden="true"></span><span>Knowverse · <span data-t="brand">نتائج التجربة</span> · <span id="upd">…</span></span></div>
-<div class="tools"><button class="tb play" id="play" type="button" data-t="play">▶ تطور التجربة</button><button class="tb" id="refresh" type="button" data-t="refresh">تحديث</button><button class="tb" id="csv" type="button" data-t="csv">تنزيل جدول الطلاب (CSV)</button><button class="tb" id="csvd" type="button" data-t="csvd">تنزيل الأرقام اليومية (CSV)</button><button class="tb lg" type="button" data-t="lang">English</button><button class="tb" id="out" type="button" data-t="out">خروج</button></div>
+<div class="tools"><button class="tb play" id="play" type="button" data-t="play">▶ تطور التجربة</button><button class="tb play" id="wk" type="button" data-t="wk">تقرير الأسبوع (صورة وفيديو)</button><button class="tb" id="refresh" type="button" data-t="refresh">تحديث</button><button class="tb" id="csv" type="button" data-t="csv">تنزيل جدول الطلاب (CSV)</button><button class="tb" id="csvd" type="button" data-t="csvd">تنزيل الأرقام اليومية (CSV)</button><button class="tb lg" type="button" data-t="lang">English</button><button class="tb" id="out" type="button" data-t="out">خروج</button></div>
 </div>
 <h1 class="headline" id="headline">…</h1>
 <p class="sub" id="subline"></p>
@@ -218,6 +218,26 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
 <p class="rp-end" id="rpEnd" aria-live="polite"></p>
 </section>
 
+<style>
+.wr{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:12px;overflow:auto;padding:max(14px,env(safe-area-inset-top)) max(3vw,14px) max(14px,env(safe-area-inset-bottom));background:#07061a}
+.wr[hidden]{display:none}
+.wr-top{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.wr-t{font-weight:700;font-size:17px}
+.wr-ctl{display:flex;gap:8px;flex-wrap:wrap}
+.wr-ctl .tb:disabled{opacity:.55;cursor:default}
+.wr-fig{flex:1 1 auto;display:grid;place-items:center;min-height:0}
+.wr-fig canvas{display:block;width:min(100%,calc((100vh - 150px) * 16 / 9));width:min(100%,calc((100dvh - 150px) * 16 / 9));height:auto;aspect-ratio:16/9;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.wr-hint{color:var(--mute);font-size:13px;margin:0;text-align:center}
+.wr-msg{color:var(--gold);font-size:14px;margin:0;text-align:center;min-height:1em}
+</style>
+<section class="wr" id="wr" hidden role="dialog" aria-modal="true" aria-labelledby="wrTitle">
+<div class="wr-top"><div class="wr-t" id="wrTitle" data-t="wrTitle">تقرير الأسبوع</div>
+<div class="wr-ctl"><button class="tb" type="button" id="wrAgain" data-t="wrReplay">شغّل من جديد</button><button class="tb play" type="button" id="wrPng" data-t="wrPng">تنزيل صورة</button><button class="tb play" type="button" id="wrVid" data-t="wrVid">تنزيل فيديو</button><button class="tb lg" type="button" id="wrLang" data-t="lang">English</button><button class="tb" type="button" id="wrClose" data-t="rpClose">إغلاق</button></div></div>
+<div class="wr-fig"><canvas id="wrCv" width="1920" height="1080" role="img" data-ta="wrTitle" aria-label="تقرير الأسبوع"></canvas></div>
+<p class="wr-msg" id="wrMsg" aria-live="polite"></p>
+<p class="wr-hint" data-t="wrHint"></p>
+</section>
+
 <script src="config.js"></script>
 <script>
 {
@@ -253,6 +273,11 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
       play: '▶ تطور التجربة', rpTitle: 'تطور التجربة', rpAgain: 'من جديد', rpClose: 'إغلاق', rpPause: 'إيقاف', rpPlay: 'تشغيل', rpDay: (i, n) => 'اليوم ' + i + ' من ' + n,
       rpK: ['طالب سجّلوا', 'ساعة مذاكرة', 'جلسة مذاكرة', 'مرة رجعوا للعبة', 'فريق', 'دخلوا بدعوة صاحبهم'], rpInc: (v) => '+' + v + ' هاليوم', rpLegH: 'ساعات المذاكرة (تراكمي)', rpLegP: 'الطلاب (تراكمي)',
       rpEnd: (days, P, H, R) => 'في ' + (days <= 1 ? 'يوم واحد' : days === 2 ? 'يومين' : n(days) + (days <= 10 ? ' أيام' : ' يوم')) + ': ' + cnt(P, 'طالب واحد', 'طالبين', 'طلاب', 'طالب') + (+P === 1 ? ' ذاكر ' : ' ذاكروا ') + H + ' ساعة، ورجعوا للعبة ' + n(R) + ' مرة.',
+      wk: 'تقرير الأسبوع (صورة وفيديو)', wrTitle: 'تقرير الأسبوع', wrReplay: 'شغّل من جديد', wrPng: 'تنزيل صورة', wrVid: 'تنزيل فيديو', wrRec: 'يسجّل الفيديو…', wrNoVid: 'ما قدرنا نسجّل الفيديو في هالمتصفح. جرّب كروم أو سفاري على الكمبيوتر.',
+      wrHint: 'بمقاس الشرائح (1920×1080). الصورة فيها الأرقام النهائية، والفيديو يسجّل الرسم وهو يكبر من أول يوم لآخر يوم.',
+      wrK: [(c) => word(c, 'طالب', 'طلاب') + ' سجّلوا', 'ساعة مذاكرة', (c) => word(c, 'جلسة', 'جلسات') + ' مذاكرة', 'رجعوا في يوم ثاني', 'ساعة مذاكرة باليوم لكل طالب', 'قالوا صاروا يذاكرون أكثر', 'دخلوا بدعوة من صاحبهم', (c) => word(c, 'فريق', 'فرق'), 'ضغطوا «اشترك\u00a0في\u00a0برو»'],
+      wrS: { last: (a) => stu(a) + ' دخلوا آخر يوم', per: (h) => h + '\u00a0ساعة لكل طالب', full: (p) => p + '% كمّلوها للآخر', back: (a, b) => n(a) + ' من ' + stu(b), wait: 'تنحسب من ثاني يوم', before: (b, c) => 'قبل اللعبة ' + b + (c === null ? '\u00a0ساعة' : ' (\u2066' + (c >= 0 ? '+' : '') + c + '%\u2069)'), sv: (c) => 'من ' + cnt(c, 'جواب واحد', 'جوابين', 'أجوبة', 'جواب'), svNone: 'ما فيه إجابات للحين', of: (p) => p + '% من الطلاب', teamed: (c) => stu(c) + ' في فرق' },
+      wrDayL: (i) => 'اليوم ' + i, wrHrs: (h) => h + '\u00a0ساعة', wrFoot: 'كل الأرقام مسجّلة داخل اللعبة، بتوقيت السعودية. «قبل اللعبة» من إجابات الطلاب وقت التسجيل.',
       svH: 'رأي الطلاب', svCap: 'سؤالين داخل اللعبة بعد ثالث جلسة مذاكرة لكل طالب.',
       retH: 'رجعوا ولا لا؟', retCap: 'كم طالب رجع للعبة بعد أول يوم له.', retNote: 'أول سطرين ينحسبون للي بدأوا أمس أو قبل، و«بعد أسبوع» للي بدأوا من 7 أيام أو أكثر.',
       intH: 'رغبة في الشراء', intCap: 'ضغطات حقيقية على أزرار الدفع. خلال التجربة ما فيه دفع فعلي: الضغطة تنحسب، وبرو يصير هدية مجانية.',
@@ -297,6 +322,11 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
       play: '▶ Play the trial', rpTitle: 'How the trial grew', rpAgain: 'Replay', rpClose: 'Close', rpPause: 'Pause', rpPlay: 'Play', rpDay: (i, n) => 'Day ' + i + ' of ' + n,
       rpK: ['students signed up', 'hours studied', 'study sessions', 'comebacks to the game', 'teams', 'joined via a friend'], rpInc: (v) => '+' + v + ' that day', rpLegH: 'Hours studied (running total)', rpLegP: 'Students (running total)',
       rpEnd: (days, P, H, R) => 'In ' + n(days) + (days === 1 ? ' day' : ' days') + ': ' + stu(P) + ' studied ' + H + ' hours and came back ' + n(R) + ' times.',
+      wk: 'Week report (image & video)', wrTitle: 'Week report', wrReplay: 'Replay', wrPng: 'Download image', wrVid: 'Download video', wrRec: 'Recording…', wrNoVid: 'Could not record video in this browser. Try Chrome or Safari on a computer.',
+      wrHint: 'Slide size (1920×1080). The image has the final numbers; the video records the chart growing from the first day to the last.',
+      wrK: [(c) => (Math.round(+c || 0) === 1 ? 'student signed up' : 'students signed up'), 'hours studied', () => 'study sessions', 'came back on a later day', 'hours a day per student', 'say they now study more', 'joined via a friend’s invite', (c) => (Math.round(+c || 0) === 1 ? 'team' : 'teams'), 'tapped “Subscribe\u00a0to\u00a0Pro”'],
+      wrS: { last: (a) => stu(a) + ' played on the last day', per: (h) => h + '\u00a0h per student', full: (p) => p + '% finished in full', back: (a, b) => n(a) + ' of ' + stu(b), wait: 'counted from day two', before: (b, c) => 'before: ' + b + '\u00a0h' + (c === null ? '' : ' (' + (c >= 0 ? '+' : '') + c + '%)'), sv: (c) => 'of ' + n(c) + (Math.round(+c) === 1 ? ' answer' : ' answers'), svNone: 'no answers yet', of: (p) => p + '% of students', teamed: (c) => stu(c) + ' in teams' },
+      wrDayL: (i) => 'Day ' + i, wrHrs: (h) => h + '\u00a0h', wrFoot: 'Every number was recorded in the game (Saudi time). “Before the game” is what students said when they signed up.',
       svH: 'What students say', svCap: 'Two questions in the game, after each student’s third study session.',
       retH: 'Did they come back?', retCap: 'How many students came back after their first day.', retNote: 'The first two count students who started yesterday or earlier; “a week or more later”, students who started at least 7 days ago.',
       intH: 'Purchase intent', intCap: 'Real taps on payment buttons. No money is charged during the pilot: the tap is recorded and Pro is given free.',
@@ -419,7 +449,8 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
     const H = new Array(24).fill(0); (D.hours || []).forEach((x) => { H[x.h] = +x.m; }); const hmax = Math.max(1, ...H);
     $('hours').innerHTML = H.map((v, i) => '<i title="' + esc(t('hourTip')(i, v)) + '" style="height:' + Math.max(2, Math.round(v / hmax * 100)) + '%"></i>').join('');
     $('hoursL').innerHTML = H.map((v, i) => '<span>' + (i % 3 === 0 ? i : '') + '</span>').join('');
-    $('play').disabled = !T.players;
+    $('play').disabled = !T.players; $('wk').disabled = !T.players;
+    if (!$('wr').hidden && !WR.busy) wrDraw(WR.p);
     $('rpLegend').innerHTML = '<span><i style="background:var(--acc)"></i>' + esc(t('rpLegH')) + '</span><span><i style="background:var(--grn)"></i>' + esc(t('rpLegP')) + '</span>';
     if (!$('rp').hidden) rpFrame(Math.min(1, RP.x / Math.max(1, RP.rows.length)));
     renderPlayers(); renderTeams(D.teams || []); renderFeed(D.recent || []);
@@ -479,6 +510,176 @@ tbody tr:hover{background:rgba(255,255,255,.03)}
   $('rpPause').addEventListener('click', () => { if (RP.paused) { RP.paused = false; RP.t0 = performance.now() - RP.elapsed; RP.raf = requestAnimationFrame(rpTick); } else { RP.paused = true; RP.elapsed = performance.now() - RP.t0; cancelAnimationFrame(RP.raf); } rpBtn(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('rp').hidden) rpClose(); });
   new ResizeObserver(() => { if (!$('rp').hidden) rpDraw(); }).observe($('rpFig'));
+
+  // ------------------------------------------------------------------ the week on one slide: every number, and the chart growing day by day; saved as an image or a video for the pitch file
+  const WR = { raf: 0, dur: 0, hold: 2600, rows: [], S: [], D: null, busy: false, p: 1 };
+  const WF = '"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif';
+  let wrFontP = null;
+  const wrFonts = () => wrFontP || (wrFontP = Promise.all(['400', '500', '600', '700'].map((w) => document.fonts.load(w + ' 24px "IBM Plex Sans Arabic"', 'ابجد Knowverse 0123456789%'))).catch(() => null));
+  const wrMime = () => {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return '';
+    return ['video/mp4;codecs=avc1.42E01F', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+  };
+  function wrPrep() {
+    const D = WR.D = DATA, T = D.totals || {}, start = T.first_at ? riyadhDay(T.first_at) : '';
+    const rows = (D.daily || []).filter((r) => !start || r.d >= start);
+    let c = { p: 0, m: 0, s: 0, i: 0, t: 0 }; const S = [c];
+    rows.forEach((r) => { c = { p: c.p + (+r.joined || 0), m: c.m + (+r.minutes || 0), s: c.s + (+r.sessions || 0), i: c.i + (+r.invited_new || 0), t: c.t + (+r.teams_new || 0) }; S.push(c); });
+    WR.rows = rows; WR.S = S; WR.dur = Math.min(11000, Math.max(4500, rows.length * 1000));
+  }
+  function wrStats() {
+    const D = WR.D, T = D.totals || {}, R = D.retention || {}, P = D.players || [];
+    const BH = P.filter((p) => has(p.bh)), before = BH.length ? BH.reduce((a, p) => a + (+p.bh), 0) / BH.length / 60 : 0;
+    const act = P.filter((p) => p.days > 0), after = act.length ? act.reduce((a, p) => a + p.minutes / p.days, 0) / act.length / 60 : 0;
+    const SV = D.survey || {}, M = SV.more || {}, I = {}; (D.intents || []).forEach((x) => { I[x.kind] = x; });
+    return { T, R, before, after, ch: before > 0 && after > 0 ? Math.round((after - before) / before * 100) : null, svn: +SV.n || 0, more: (+M['4'] || 0) + (+M['3'] || 0),
+      pro: +((I.pro_tap || {}).people) || 0, teamed: P.filter((p) => p.team).length, last: WR.rows.length ? +WR.rows[WR.rows.length - 1].active || 0 : 0 };
+  }
+  function wrRange() {
+    const rs = WR.rows; if (!rs.length) return '';
+    const a = new Date(rs[0].d + 'T12:00:00'), b = new Date(rs[rs.length - 1].d + 'T12:00:00');
+    try {
+      const F = (d, o) => new Intl.DateTimeFormat(AR() ? 'ar-u-ca-gregory-nu-latn' : 'en-GB', o).format(d), full = { day: 'numeric', month: 'long', year: 'numeric' };
+      if (rs.length === 1) return F(b, full);
+      return (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear() ? String(a.getDate()) : F(a, { day: 'numeric', month: 'long' })) + ' – ' + F(b, full);
+    } catch (e) { return rs[0].d + ' – ' + rs[rs.length - 1].d; }
+  }
+  function wrRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function wrWrap(g, s, maxW, max) {
+    const out = []; let cur = '';
+    String(s).split(/ +/).forEach((w) => { const t2 = cur ? cur + ' ' + w : w; if (cur && g.measureText(t2).width > maxW) { out.push(cur); cur = w; } else cur = t2; });
+    if (cur) out.push(cur); if (out.length > max) { out.length = max; out[max - 1] += '…'; } return out;
+  }
+  function wrBal(g, s, maxW) {   // one line if it fits, otherwise two lines of about the same width
+    const first = wrWrap(g, s, maxW, 3); if (first.length !== 2) return first.length > 2 ? wrWrap(g, s, maxW, 2) : first;
+    let lo = maxW / 2, hi = maxW, best = first;
+    for (let i = 0; i < 12; i++) { const mid = (lo + hi) / 2, l = wrWrap(g, s, mid, 3); if (l.length <= 2) { best = l; hi = mid; } else lo = mid; }
+    return best;
+  }
+  function wrDraw(p) {
+    const cv = $('wrCv'), g = cv.getContext('2d'), W = 1920, H = 1080, rtl = AR(), N = WR.rows.length; if (!N || !WR.D) return;
+    const st = wrStats(), T = st.T, R = st.R, S0 = rtl ? 'right' : 'left', E0 = rtl ? 'left' : 'right';
+    const L = (x, w) => (rtl ? W - x - (w || 0) : x);                     // a left edge laid out for English, mirrored for Arabic
+    const tx = (s, x, y, f, c, a) => { g.font = f + ' ' + WF; g.fillStyle = c; g.textAlign = a; g.fillText(s, x, y); return g.measureText(s).width; };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.direction = rtl ? 'rtl' : 'ltr'; g.textBaseline = 'alphabetic'; g.shadowBlur = 0;
+    const bx = rtl ? 260 : W - 260, bg = g.createRadialGradient(bx, -220, 60, bx, -220, 1500);
+    bg.addColorStop(0, '#2b2163'); bg.addColorStop(.6, '#0b0a1a'); bg.addColorStop(1, '#0b0a1a'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // where the story is: whole days done, plus part of the next
+    const x = Math.max(0, Math.min(N, p * N)), k = Math.min(N - 1, Math.floor(x)), f = x >= N ? 1 : ease(x - k), e = ease(Math.min(1, Math.max(0, p)));
+    const A = WR.S[k], B = WR.S[k + 1], fin = WR.S[N], cur = {};
+    ['p', 'm', 's', 'i', 't'].forEach((q) => { cur[q] = A[q] + (B[q] - A[q]) * f; });
+    const run = (q, tot) => (fin[q] > 0 ? cur[q] / fin[q] : e) * (+tot || 0);   // lands exactly on the dashboard's totals
+    // header: name, dates, the finding in one sentence
+    const w1 = tx('Knowverse', L(72), 98, '700 28px', '#cfc4ff', S0);
+    tx(t('brand'), rtl ? W - 72 - w1 - 16 : 72 + w1 + 16, 98, '600 27px', '#b4acd8', S0);
+    tx(wrRange(), L(W - 72), 98, '600 27px', '#b4acd8', E0);
+    g.font = '700 54px ' + WF; const hl = wrBal(g, t('head')(T, R, N).replace(/(\d) /g, '$1\u00a0'), W - 144); hl.forEach((s, i) => tx(s, L(72), 184 + i * 68, '700 54px', '#f3f0ff', S0));
+    // nine numbers; the body starts under the headline and ends above the footnote
+    const top = 184 + (hl.length - 1) * 68 + 80, bot = 1006, gp = 16, tw = 262, th = (bot - top - 2 * gp) / 3, pc = (a, b) => (b > 0 ? a / b * 100 : 0), K = t('wrK'), SS = t('wrS');
+    const lab = (j, c) => (typeof K[j] === 'function' ? K[j](c) : K[j]);
+    const tiles = [
+      { v: n(run('p', T.players)), l: lab(0, T.players), s: st.last ? SS.last(st.last) : '', hl: 1 },
+      { v: hrs(run('m', T.minutes)), l: lab(1), s: T.players ? SS.per(hrs((+T.minutes || 0) / T.players)) : '', hl: 1 },
+      { v: n(run('s', T.sessions)), l: lab(2, T.sessions), s: T.sessions ? SS.full(pct(T.full_sessions, T.sessions)) : '' },
+      { v: R.d1_base ? Math.round(pc(R.came_back, R.d1_base) * e) + '%' : '–', l: lab(3), s: R.d1_base ? SS.back(R.came_back, R.d1_base) : SS.wait },
+      { v: n1(st.after * e), l: lab(4), s: st.before ? SS.before(n1(st.before), st.ch) : '', hl: 1, good: st.ch !== null && st.ch > 0 },
+      { v: st.svn ? Math.round(pc(st.more, st.svn) * e) + '%' : '–', l: lab(5), s: st.svn ? SS.sv(st.svn) : SS.svNone },
+      { v: n(run('i', T.invited)), l: lab(6), s: T.players ? SS.of(pct(T.invited, T.players)) : '' },
+      { v: n(run('t', T.teams)), l: lab(7, T.teams), s: st.teamed ? SS.teamed(st.teamed) : '' },
+      { v: n(st.pro * e), l: lab(8), s: T.players ? SS.of(pct(st.pro, T.players)) : '' }
+    ];
+    tiles.forEach((o, j) => {
+      const c = j % 3, r = Math.floor(j / 3), x0 = L(72 + c * (tw + gp), tw), y0 = top + r * (th + gp), sx = rtl ? x0 + tw - 24 : x0 + 24;
+      wrRR(g, x0, y0, tw, th, 22);
+      if (o.hl) { const lg = g.createLinearGradient(x0, y0, x0 + tw * .6, y0 + th); lg.addColorStop(0, '#2a2160'); lg.addColorStop(1, '#151330'); g.fillStyle = lg; } else g.fillStyle = '#151330';
+      g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.09)'; g.stroke();
+      tx(o.v, sx, y0 + 76, '700 60px', '#f3f0ff', S0);
+      g.font = '500 23px ' + WF; wrWrap(g, o.l, tw - 48, 2).forEach((s, i) => tx(s, sx, y0 + 114 + i * 29, '500 23px', '#cfc8ee', S0));
+      if (o.s) { g.font = '500 19px ' + WF; const nl = wrWrap(g, o.s, tw - 48, 2); nl.forEach((s, i) => tx(s, sx, y0 + th - 20 - (nl.length - 1 - i) * 24, '500 19px', o.good ? '#5fd08a' : '#8d86b3', S0)); }
+    });
+    // the chart: running totals of hours (area) and students (line), one slot per day
+    const cw = W - 144 - 3 * tw - 2 * gp - 24, cx = L(72 + 3 * tw + 2 * gp + 24, cw), ch = bot - top;
+    wrRR(g, cx, top, cw, ch, 26); g.fillStyle = '#151330'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.09)'; g.stroke();
+    let lx = rtl ? cx + cw - 34 : cx + 34;
+    [['#a58ff5', t('rpLegH')], ['#5fd08a', t('rpLegP')]].forEach((q) => {
+      g.fillStyle = q[0]; wrRR(g, rtl ? lx - 18 : lx, top + 39, 18, 18, 5); g.fill();
+      const w = tx(q[1], rtl ? lx - 30 : lx + 30, top + 55, '500 21px', '#cfc8ee', S0); lx += (rtl ? -1 : 1) * (30 + w + 32);
+    });
+    const dayTxt = t('rpDay')(k + 1, N); g.font = '600 21px ' + WF; const dw = g.measureText(dayTxt).width + 34, px = rtl ? cx + 30 : cx + cw - 30 - dw;
+    wrRR(g, px, top + 28, dw, 40, 20); g.fillStyle = 'rgba(165,143,245,.16)'; g.fill(); tx(dayTxt, px + dw / 2, top + 55, '600 21px', '#e6e0ff', 'center');
+    const pl = cx + 64, pr = cx + cw - 64, pt = top + 112, pb = top + ch - 98, pw = pr - pl, slots = Math.max(7, N);
+    const X = (i) => (rtl ? pr - i / slots * pw : pl + i / slots * pw);
+    const mh = Math.max(60, fin.m) / .9, mp = Math.max(1, fin.p) / .62, yH = (m) => pb - (m / mh) * (pb - pt), yP = (q) => pb - (q / mp) * (pb - pt);
+    g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.07)';
+    for (let i = 0; i < 4; i++) { const yy = pt + (pb - pt) * i / 4; g.beginPath(); g.moveTo(pl, yy); g.lineTo(pr, yy); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pl, pb); g.lineTo(pr, pb); g.stroke();
+    const pts = []; for (let i = 0; i <= k; i++) pts.push([X(i), WR.S[i]]); pts.push([X(k + f), cur]);
+    const ag = g.createLinearGradient(0, pt, 0, pb); ag.addColorStop(0, 'rgba(165,143,245,.42)'); ag.addColorStop(1, 'rgba(165,143,245,.03)');
+    g.beginPath(); g.moveTo(X(0), pb); pts.forEach((q) => g.lineTo(q[0], yH(q[1].m))); g.lineTo(pts[pts.length - 1][0], pb); g.closePath(); g.fillStyle = ag; g.fill();
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 5;
+    g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], yH(q[1].m)) : g.moveTo(q[0], yH(q[1].m)))); g.strokeStyle = '#a58ff5'; g.stroke();
+    g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], yP(q[1].p)) : g.moveTo(q[0], yP(q[1].p)))); g.strokeStyle = '#5fd08a'; g.stroke();
+    const lp = pts[pts.length - 1], hy = yH(lp[1].m), py = yP(lp[1].p);
+    [[hy, '#a58ff5'], [py, '#5fd08a']].forEach((q) => { g.shadowColor = q[1]; g.shadowBlur = 20; g.fillStyle = q[1]; g.beginPath(); g.arc(lp[0], q[0], 9, 0, 7); g.fill(); g.shadowBlur = 0; g.fillStyle = '#151330'; g.beginPath(); g.arc(lp[0], q[0], 3.5, 0, 7); g.fill(); });
+    // the two running totals, written next to their dots, on whichever side has room
+    const side = (rtl ? lp[0] - pl : pr - lp[0]) > 230 ? 1 : -1, dir = (rtl ? -1 : 1) * side, la = (rtl ? side > 0 : side < 0) ? 'right' : 'left';
+    let y1 = hy, y2 = py; if (Math.abs(y1 - y2) < 50) { const mid = (y1 + y2) / 2, up = y1 <= y2 ? -1 : 1; y1 = mid + up * 25; y2 = mid - up * 25; }
+    if (lp[1].m > 0 || lp[1].p > 0) [[t('wrHrs')(hrs(run('m', T.minutes))), y1, '#d2c6ff'], [stu(Math.round(run('p', T.players))), y2, '#8fe6b2']].forEach((q) => {
+      g.font = '700 28px ' + WF; const w = g.measureText(q[0]).width, x0 = lp[0] + dir * 22, bx0 = la === 'left' ? x0 - 10 : x0 - w - 10;
+      wrRR(g, bx0, q[1] - 22, w + 20, 44, 12); g.fillStyle = 'rgba(11,10,26,.78)'; g.fill(); tx(q[0], x0, q[1] + 10, '700 28px', q[2], la);
+    });
+    // days along the bottom: lit once the line gets there
+    const d0 = new Date(WR.rows[0].d + 'T12:00:00'); let dfm = null; try { dfm = new Intl.DateTimeFormat(rtl ? 'ar-u-ca-gregory-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' }); } catch (er) {}
+    for (let i = 1; i <= slots; i++) {
+      const dd = new Date(d0.getTime() + (i - 1) * 864e5), lit = i <= N && i <= Math.ceil(x - 1e-6);
+      tx(t('wrDayL')(i), X(i), pb + 40, '600 21px', lit ? '#e6e0ff' : i <= N ? '#6f6894' : '#45406a', 'center');
+      tx(dfm ? dfm.format(dd) : dd.getDate() + '/' + (dd.getMonth() + 1), X(i), pb + 68, '400 18px', lit ? '#8d86b3' : '#45406a', 'center');
+    }
+    tx(t('wrFoot'), L(72), 1048, '400 20px', '#8d86b3', S0);
+  }
+  function wrRun(lead, hold) {   // plays the growth from the first day; resolves after the last frame (and the hold, for the video)
+    cancelAnimationFrame(WR.raf);
+    return new Promise((done) => {
+      const t0 = performance.now(), end = lead + WR.dur + hold;
+      const tick = (ts) => { const el = Math.max(0, ts - t0); WR.p = Math.max(0, Math.min(1, (el - lead) / WR.dur)); wrDraw(WR.p); if (el < end) WR.raf = requestAnimationFrame(tick); else done(); };
+      WR.raf = requestAnimationFrame(tick);
+    });
+  }
+  async function wrOpen() {
+    if (!DATA || !(DATA.totals || {}).players) return;
+    wrPrep(); if (!WR.rows.length) return;
+    $('wr').hidden = false; document.body.style.overflow = 'hidden'; $('wrVid').hidden = !wrMime(); $('wrMsg').textContent = '';
+    WR.p = 0; wrDraw(0); await wrFonts();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { WR.p = 1; wrDraw(1); } else wrRun(250, 0);
+  }
+  function wrClose() { if (WR.busy) return; cancelAnimationFrame(WR.raf); $('wr').hidden = true; document.body.style.overflow = ''; }
+  function wrSave(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+  function wrBusy(on) { WR.busy = on; ['wrAgain', 'wrPng', 'wrVid', 'wrLang', 'wrClose'].forEach((id) => { $(id).disabled = on; }); $('wrVid').textContent = t(on ? 'wrRec' : 'wrVid'); }
+  async function wrPng() {
+    if (WR.busy) return; await wrFonts(); cancelAnimationFrame(WR.raf); WR.p = 1; wrDraw(1);
+    $('wrCv').toBlob((b) => { if (b) wrSave(b, 'knowverse-week' + (AR() ? '' : '-en') + '.png'); }, 'image/png');
+  }
+  async function wrVideo() {
+    const mime = wrMime(); if (WR.busy || !mime) return;
+    wrBusy(true); $('wrMsg').textContent = '';
+    try {
+      await wrFonts(); wrPrep();
+      const stream = $('wrCv').captureStream(30), rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 8000000 }), parts = [];
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) parts.push(ev.data); };
+      const stopped = new Promise((r) => { rec.onstop = r; });
+      rec.start(250); await wrRun(700, WR.hold); rec.stop(); await stopped; stream.getTracks().forEach((tr) => tr.stop());
+      const type = mime.split(';')[0];
+      if (!parts.length) throw new Error('empty');
+      wrSave(new Blob(parts, { type }), 'knowverse-week' + (AR() ? '' : '-en') + (type === 'video/mp4' ? '.mp4' : '.webm'));
+    } catch (err) { $('wrMsg').textContent = t('wrNoVid'); }
+    wrBusy(false);
+  }
+  $('wk').addEventListener('click', wrOpen);
+  $('wrClose').addEventListener('click', wrClose);
+  $('wrAgain').addEventListener('click', () => { if (WR.busy) return; wrPrep(); wrRun(250, 0); });
+  $('wrPng').addEventListener('click', wrPng);
+  $('wrVid').addEventListener('click', wrVideo);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('wr').hidden) wrClose(); });
 
 
   let dailyRows = [];
