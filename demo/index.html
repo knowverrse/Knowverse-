@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Knowverse</title>
+<meta name="theme-color" content="#050508">
+<meta property="og:title" content="Knowverse">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120d2a'/%3E%3Cpath d='M32 50V30' stroke='%2378d48a' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 32c0-9 7-14 15-14 0 9-7 14-15 14z' fill='%2378d48a'/%3E%3Cpath d='M32 37c0-7-5-11-12-11 0 7 5 11 12 11z' fill='%23a58ff5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Inter:wght@300;400;500;600&amp;display=swap">
+<style>
+html,body{margin:0;height:100%;background:#050508}
+body{color:#f7f6f2;font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.sky{position:fixed;inset:0;background:#050508 url(gate-bg-land.webp) center/cover no-repeat}
+@media (orientation:portrait){.sky{background-image:url(gate-bg-port.webp)}}
+.orbit{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(14px,3vh,26px);padding:clamp(40px,8vh,72px) 18px 24px;box-sizing:border-box;isolation:isolate}
+.orbit::before{content:"";position:absolute;left:50%;top:34%;width:min(1040px,150vw);height:min(640px,96vh);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(5,4,12,.6),rgba(5,4,12,.32) 58%,rgba(5,4,12,0));pointer-events:none;z-index:-1}
+.title{margin:0;font-weight:500;font-size:clamp(40px,min(10vw,12vh),104px);letter-spacing:-.035em;line-height:1;color:#f7f6f2;text-shadow:0 0 40px rgba(123,95,218,.35)}
+form{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;text-align:center}
+label{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:#b9b6c4}
+.row{display:flex;gap:10px}
+.field{flex:1 1 auto;min-width:0;height:54px;padding:0 18px;border-radius:14px;border:1px solid rgba(240,239,234,.22);color:#f7f6f2;font:inherit;font-size:18px;letter-spacing:.04em;outline:none;transition:border-color .2s,box-shadow .2s;
+  background:linear-gradient(180deg,rgba(30,29,38,.9),rgba(13,13,17,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+.field:focus{border-color:#7b5fda;box-shadow:0 0 0 3px rgba(123,95,218,.28),inset 0 1px 0 rgba(255,255,255,.08),0 12px 34px rgba(60,40,140,.35)}
+.field.bad{border-color:#ff8f7a}
+.enter{flex:0 0 auto;min-width:96px;height:54px;padding:0 24px;border-radius:14px;border:0;color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer;
+  background:linear-gradient(180deg,#8f74ec,#6a4fd0);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 24px rgba(123,95,218,.38)}
+.enter:hover{background:linear-gradient(180deg,#9b82f0,#7458da)}
+.enter:active{transform:translateY(1px)}
+.enter:disabled{cursor:default;opacity:.85}
+.enter:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+.ghint{margin:0;display:flex;justify-content:center;flex-wrap:wrap;gap:3px 8px;font-size:12.5px;line-height:1.5;color:#9d98b3;text-align:center}
+[lang=ar]{font-family:'IBM Plex Sans Arabic',sans-serif}
+.sep{opacity:.45}
+#err{min-height:66px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4;color:#ffab99}
+#err[data-ok]{color:#c9c2ea}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.35;animation:kvd 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes kvd{0%,100%{opacity:.25}50%{opacity:1}}
+.shake{animation:kvs .38s}
+@keyframes kvs{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.dots i{animation:none;opacity:.8}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<main class="orbit" dir="ltr">
+<h1 class="title">Knowverse</h1>
+<form id="f" novalidate>
+<label for="c"><span lang="ar" dir="rtl">رمز الدخول</span><span class="sep" aria-hidden="true">·</span><span lang="en">Access code</span><span class="sep" aria-hidden="true">·</span><span lang="de">Zugangscode</span></label>
+<div class="row">
+<input id="c" class="field" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus enterkeyhint="go" dir="ltr" aria-describedby="err">
+<button id="b" type="submit" class="enter">Enter</button>
+</div>
+<p class="ghint"><span lang="ar" dir="rtl">اكتب رمز الدخول اللي وصلك واضغط Enter</span><span class="sep" aria-hidden="true">·</span><span lang="en">Type the access code you were given, then press Enter</span><span class="sep" aria-hidden="true">·</span><span lang="de">Gib deinen Zugangscode ein und drück Enter</span></p>
+<div id="err" role="alert"></div>
+</form>
+</main>
+<script src="../kv-lock.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('f'), c = document.getElementById('c'), b = document.getElementById('b'), err = document.getElementById('err');
+  var MSG = {
+    bad: ['الرمز غير صحيح، حاول مرة أخرى.', 'That code isn’t right. Please try again.', 'Der Code ist nicht korrekt. Bitte versuche es erneut.'],
+    net: ['ما قدرنا نحمّل اللعبة. تأكد من الإنترنت وحاول مرة ثانية.', 'The game could not be loaded. Please check your connection and try again.', 'Das Spiel konnte nicht geladen werden. Bitte prüfe deine Verbindung und versuche es erneut.'],
+    old: ['هذا المتصفح ما يقدر يفتح اللعبة. استخدم نسخة حديثة من Safari أو Chrome أو Edge أو Firefox.', 'This browser cannot open the game. Please use a current version of Safari, Chrome, Edge or Firefox.', 'Dieser Browser kann das Spiel nicht öffnen. Bitte nutze eine aktuelle Version von Safari, Chrome, Edge oder Firefox.']
+  };
+  var say = function (k) {
+    err.removeAttribute('data-ok');
+    err.innerHTML = k ? '<span lang="ar" dir="rtl">' + MSG[k][0] + '</span><span lang="en">' + MSG[k][1] + '</span><span lang="de">' + MSG[k][2] + '</span>' : '';
+  };
+  var busy = function (on) {
+    b.disabled = on; c.readOnly = on;
+    b.innerHTML = on ? '<span class="dots" aria-label="…"><i></i><i></i><i></i></span>' : 'Enter';
+  };
+  var shake = function () { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); c.classList.add('bad'); c.focus(); c.select(); };
+  var game = null;
+  var load = function () { return game || (game = KVLock.page('app.bin', 'app.gz.bin').catch(function (e) { game = null; throw e; })); };
+  var open = function () {
+    return load().then(function (html) {
+      try { sessionStorage.setItem('kv-pass', '1'); } catch (e) {}
+      window.__kvPass = true;
+      KVLock.write(html);
+    });
+  };
+  if (!window.KVLock || !KVLock.supported()) { say('old'); b.disabled = true; return; }
+  c.addEventListener('input', function () { c.classList.remove('bad'); say(''); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (b.disabled) return;
+    if (!KVLock.norm(c.value)) { shake(); return; }
+    busy(true); say('');
+    KVLock.unlock(c.value).then(open).catch(function (e2) {
+      busy(false);
+      if (e2 && e2.code) { say('bad'); shake(); } else say('net');
+    });
+  });
+  // opened here in the last few hours, or a link that carries the code: straight in
+  var hash = KVLock.codeFromHash();
+  (hash ? KVLock.unlock(hash) : KVLock.fromStore()).then(function (k) {
+    if (!k) return;
+    busy(true);
+    return open().catch(function () { busy(false); say('net'); });
+  }).catch(function () { busy(false); });
+})();
+</script>
+</body>
+</html>

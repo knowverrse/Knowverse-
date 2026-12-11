@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Knowverse</title>
+<meta property="og:title" content="Knowverse">
+<meta property="og:image" content="https://knowverrse.github.io/Knowverse-/icon-512.png">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../film/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../film/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(../film/fonts/inter-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#0d0b1b}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;color:#f4f2fb;font:400 17px/1.6 Inter,system-ui,sans-serif;
+  background:radial-gradient(1100px 620px at 78% -8%,rgba(123,95,218,.30),transparent 62%),radial-gradient(900px 520px at 6% 4%,rgba(165,143,245,.12),transparent 60%),linear-gradient(180deg,#141029,#0d0b1b 60%)}
+.box{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+h1{margin:0;display:flex;align-items:center;gap:12px;font:600 clamp(34px,6vw,46px)/1.1 Inter,sans-serif;letter-spacing:-.02em;color:#fff}
+.dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#7b5fda;box-shadow:0 0 14px #7b5fda}
+.wait{display:flex;flex-direction:column;align-items:center;gap:14px;color:#c8c1df;font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(165,143,245,.25);border-top-color:#a58ff5;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+form{width:100%;display:flex;flex-direction:column;gap:12px}
+form[hidden],.wait[hidden]{display:none}
+label{font-size:15px;color:#c8c1df}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+input{flex:1 1 200px;width:100%;min-width:0;height:52px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(20,16,41,.86);color:#fff;font:600 18px Inter,sans-serif;letter-spacing:.04em;outline:none}
+input:focus{border-color:#a58ff5;box-shadow:0 0 0 3px rgba(165,143,245,.35)}
+input.bad{border-color:#ff8f7a}
+button{flex:0 0 auto;height:52px;padding:0 22px;border-radius:14px;border:1px solid rgba(205,190,255,.7);background:linear-gradient(180deg,#9a83f2,#6b50d6);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+button:disabled{opacity:.7;cursor:default}
+button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+#m{min-height:48px;margin:0;font-size:14.5px;line-height:1.45;color:#ffab99}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+@media(max-width:460px){button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<main class="box">
+<h1><span class="dot" aria-hidden="true"></span><span>Knowverse</span></h1>
+<div class="wait" id="w" role="status"><div class="spin" aria-hidden="true"></div><span id="wt">Opening the clips … · Clips werden geöffnet …</span></div>
+<form id="f" hidden novalidate>
+<label for="c">Access code · Zugangscode</label>
+<div class="row"><input id="c" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="b" type="submit">Open · Öffnen</button></div>
+<p id="m" role="alert"></p>
+</form>
+</main>
+<script src="../kv-lock.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('f'), c = document.getElementById('c'), b = document.getElementById('b'), m = document.getElementById('m'), w = document.getElementById('w');
+  var T = {
+    bad: 'That code isn’t right. Please try again. · Der Code ist nicht korrekt. Bitte versuche es erneut.',
+    net: 'This could not be loaded. Please check your connection and try again. · Konnte nicht geladen werden. Bitte prüfe deine Verbindung und versuche es erneut.',
+    old: 'This browser cannot open it. Please use a current Safari, Chrome, Edge or Firefox. · Dieser Browser kann es nicht öffnen. Bitte nutze einen aktuellen Browser.'
+  };
+  var ask = function (msg) { w.hidden = true; f.hidden = false; b.disabled = false; m.textContent = msg ? T[msg] : ''; if (msg === 'bad') c.classList.add('bad'); try { c.focus(); } catch (e) {} };
+  var page = null;
+  var open = function () {
+    w.hidden = false; f.hidden = true;
+    return (page || (page = KVLock.page('page.bin'))).then(function (html) { KVLock.write(html); }, function (e) { page = null; throw e; });
+  };
+  if (!window.KVLock || !KVLock.supported()) { ask('old'); b.disabled = true; return; }
+  c.addEventListener('input', function () { c.classList.remove('bad'); m.textContent = ''; });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (b.disabled) return;
+    if (!KVLock.norm(c.value)) { c.classList.add('bad'); return; }
+    b.disabled = true; m.textContent = '';
+    KVLock.unlock(c.value).then(open).catch(function (e2) { ask(e2 && e2.code ? 'bad' : 'net'); });
+  });
+  var hash = KVLock.codeFromHash();
+  (hash ? KVLock.unlock(hash).catch(function () { return KVLock.fromStore(); }) : KVLock.fromStore()).then(function (k) {
+    if (!k) { ask(''); return; }
+    return open().catch(function () { ask('net'); });
+  }).catch(function () { ask(''); });
+})();
+</script>
+</body>
+</html>
